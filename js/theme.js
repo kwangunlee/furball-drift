@@ -1,0 +1,51 @@
+// 트랙마다 다른 빛과 색. 하늘, 바다, 땅, 나무가 같이 쓴다. (vec3는 셰이더용 0~1 색)
+export const THEME = {
+  day: {
+    sun: [-.55, .62, -.42], light: ['#ffe9c4', 3.3], hemi: ['#dff1ff', '#8fae6a', .55], env: .62, expo: 1.08, fog: ['#bfe3f2', 150, 560],
+    sky: { hz: [.55, .83, .95], zn: [.08, .32, .78], hot: [1, .93, .8], cd: [.4, .56, .8], cl: [.8, .84, .88], rim: [.3, .2, .08], glow: [1, .8, .5], disc: [9, 7.5, 5], gd: [.16, .42, .3], star: 0, size: .9992 },
+    sea: { a: [.2, .82, .76], b: [.012, .3, .5], far: [.5, .77, .89] }, grass: [1, 1, 1], sand: 0, road: '#ffffff', hills: 1, leaf: [98, 48, 30], leaf2: [342, 78, 58], knit: ['#f0567a', '#fff0da', '#ff8aa5'], ramp: '#1ba7b8',
+    kerb: ['#fff8ea', '#e8323c'], lane: ['#fff6e2', '#ffd25e'], rock: ['#8d7f78', '#a3938a', '#77706f'], post: '#a96c3d', yarn: ['#f0506e', '#ffc93c', '#2bb5c0', '#8f6be0'],
+    grade: { con: 1.1, sat: 1.2, lo: [.96, 1, 1.08], hi: [1.03, 1.01, .98], vig: .3, bloom: .45, cut: 1.3, shaft: .3 },
+    air: { c: ['#ffffff', '#ffc4da', '#fff0a8'], size: .11, wind: [2.2, -.7, 1.2], glow: 0 },
+  },
+  dusk: {
+    sun: [-.74, .36, -.5], light: ['#ffb070', 3.9], hemi: ['#ffd9bd', '#b98656', .75], env: .6, expo: 1.06, fog: ['#f2b48c', 130, 540],
+    sky: { hz: [1, .64, .38], zn: [.2, .24, .58], hot: [1, .45, .25], cd: [.58, .34, .46], cl: [1, .74, .58], rim: [.5, .25, .05], glow: [1, .55, .22], disc: [10, 6, 2.6], gd: [.62, .42, .28], star: 0, size: .9988 },
+    sea: { a: [.72, .74, .6], b: [.1, .2, .42], far: [.94, .66, .46] }, grass: [1.62, 1.12, .52], sand: .95, road: '#e9e4ee', hills: 1.7, leaf: [40, 72, 42], leaf2: [14, 78, 48], knit: ['#e8743b', '#ffe6bd', '#ffc46b'], ramp: '#b5477e',
+    kerb: ['#ffe6bd', '#c4532d'], lane: ['#fff0d0', '#ffcf7a'], rock: ['#b06a42', '#c98452', '#96543a'], post: '#8a5230', yarn: ['#e8743b', '#ffd166', '#b5477e', '#1b8fa8'],
+    grade: { con: 1.12, sat: 1.04, lo: [.98, .95, 1.14], hi: [1.05, 1, .93], vig: .4, bloom: .6, cut: 1, shaft: .55 },
+    air: { c: ['#ffd9a0', '#ffc07a', '#fff0d0'], size: .085, wind: [9, .2, 6], glow: 0 },
+  },
+  night: {
+    sun: [-.5, .66, -.46], light: ['#cdd6ff', 2.1], hemi: ['#a9b2ee', '#4a5063', 1.25], env: 1.0, expo: 1.2, fog: ['#25356b', 110, 480],
+    sky: { hz: [.13, .2, .45], zn: [.012, .02, .11], hot: [.32, .2, .55], cd: [.05, .07, .18], cl: [.2, .25, .45], rim: [.2, .24, .4], glow: [.45, .55, 1], disc: [2.6, 2.7, 2.9], gd: [.05, .09, .12], star: 1, size: .9972 },
+    sea: { a: [.07, .36, .5], b: [.008, .035, .14], far: [.13, .2, .44] }, grass: [.72, .95, 1.1], sand: 0, road: '#ffe6d2', hills: 1, leaf: [168, 40, 30], leaf2: [292, 62, 60], knit: ['#3a3f9e', '#ffe08a', '#8f9bff'], ramp: '#7a4fd6',
+    kerb: ['#e9e4ff', '#7a4fd6'], lane: ['#fff6e2', '#ffd25e'], rock: ['#5a5a7a', '#6d6a8c', '#4a4a68'], post: '#4a3b63', yarn: ['#ff5f8a', '#ffc93c', '#3fd0e0', '#a884ff'],
+    grade: { con: 1.08, sat: 1.12, lo: [.94, .97, 1.12], hi: [1.06, 1, .98], vig: .42, bloom: .85, cut: .9, shaft: 0 },
+    air: { c: ['#ffd27a', '#ffb0d0', '#a8f0ff'], size: .1, wind: [.6, .5, .4], glow: 1 },
+  },
+  city: {
+    sun: [-.45, .7, .55], light: ['#b9c4ff', 1.7], hemi: ['#8c7ad8', '#3a3358', 1.35], env: .95, expo: 1.22, fog: ['#3a2a78', 90, 460],
+    sky: { hz: [.5, .2, .55], zn: [.03, .03, .16], hot: [1, .32, .5], cd: [.12, .06, .22], cl: [.42, .2, .5], rim: [.3, .1, .3], glow: [.7, .4, 1], disc: [2.4, 2.4, 2.9], gd: [.07, .05, .14], star: 1, size: .9984 },
+    sea: { a: [.12, .2, .42], b: [.02, .03, .14], far: [.3, .15, .42] }, grass: [1, 1, 1], land: 'pave', sand: 0, road: '#ffffff', wet: 1, hills: .04, leaf: [150, 42, 26], leaf2: [318, 70, 58], knit: ['#3b2f6b', '#6fe0ff', '#ff6fd8'], ramp: '#3f5bff',
+    kerb: ['#e9f7ff', '#ff3f9a'], lane: ['#8ff0ff', '#ffe27a'], rock: ['#4a4668', '#5a5478', '#3a3658'], post: '#2f2a4c', yarn: ['#ff4f9a', '#35d6ff', '#ffd94a', '#9a6bff'],
+    grade: { con: 1.12, sat: 1.26, lo: [.92, .92, 1.22], hi: [1.05, .98, 1.04], vig: .45, bloom: 1, cut: .85, shaft: 0 },
+    air: { c: ['#a8e8ff', '#ff9fe0', '#ffe9a8'], size: .07, wind: [1, -.4, 1], glow: 1 },
+  },
+  snow: {
+    sun: [-.6, .42, -.5], light: ['#ffd9b4', 3.1], hemi: ['#c6dcff', '#8fa8d8', .7], env: .52, expo: .98, fog: ['#c4d8f4', 110, 520],
+    sky: { hz: [.78, .8, .95], zn: [.07, .27, .74], hot: [1, .74, .66], cd: [.6, .66, .86], cl: [1, .95, .96], rim: [.3, .16, .12], glow: [1, .74, .56], disc: [9, 7, 5.4], gd: [.62, .7, .86], star: 0, size: .999 },
+    sea: { a: [.45, .74, .86], b: [.05, .24, .46], far: [.74, .8, .93] }, grass: [1, 1, 1], land: 'snow', sand: 0, road: '#ffffff', hills: 2.1, leaf: [168, 34, 24], leaf2: [190, 30, 46], knit: ['#8fd8ff', '#f2fbff', '#5fb4ea'], ramp: '#2f7fe0',
+    kerb: ['#ffffff', '#e0405a'], lane: ['#ffffff', '#ff9a3c'], rock: ['#76839c', '#8b98b0', '#63708a'], post: '#8a5a3c', yarn: ['#e8455f', '#2f8fe0', '#ffc93c', '#3fae7a'],
+    grade: { con: 1.16, sat: 1.12, lo: [.92, .97, 1.08], hi: [1.04, 1, .97], vig: .3, bloom: .45, cut: 1.2, shaft: .35 },
+    air: { c: ['#ffffff', '#f0f8ff', '#ffffff'], size: .12, wind: [3, -4.2, 2], glow: 0 },
+  },
+  jungle: {
+    sun: [-.42, .74, -.36], light: ['#fff0b8', 3.3], hemi: ['#c6f0c0', '#4f7a3c', .62], env: .5, expo: 1.1, fog: ['#a9d8cc', 80, 460],
+    sky: { hz: [.7, .9, .84], zn: [.08, .4, .72], hot: [1, .96, .66], cd: [.38, .58, .62], cl: [.82, .88, .84], rim: [.3, .28, .08], glow: [1, .9, .5], disc: [9, 8, 4.5], gd: [.12, .32, .18], star: 0, size: .9992 },
+    sea: { a: [.18, .74, .6], b: [.01, .26, .3], far: [.58, .84, .72] }, grass: [.72, .86, .62], sand: 0, road: '#ffffff', hills: 1.5, leaf: [128, 46, 24], leaf2: [78, 56, 32], knit: ['#5b4a7a', '#8f7ac4', '#3a2f55'], ramp: '#e0455a',
+    kerb: ['#f2e4c0', '#4f9a4a'], lane: ['#f6ecc8', '#ffd25e'], rock: ['#6f7a5e', '#87906c', '#5b664e'], post: '#b99a4e', yarn: ['#ff7a3c', '#ffd94a', '#e84f9a', '#3fc4b0'],
+    grade: { con: 1.12, sat: 1.06, lo: [.94, 1, 1.06], hi: [1.06, 1, .94], vig: .42, bloom: .7, cut: .95, shaft: .6 },
+    air: { c: ['#f4ffb0', '#ffe98a', '#c8ffd8'], size: .08, wind: [.8, .3, .5], glow: 1 },
+  },
+};
