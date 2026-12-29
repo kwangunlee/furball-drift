@@ -29,7 +29,7 @@ export class View {
     this.q = LOCK ? +LOCK : 3; this.items(); this.particles(); this.skids(); this.coinMesh(); this.post = new Post(r); this.air = new Air(s, 340); this.gale = new Air(s, 90); this.gale.paint(['#ffffff', '#e4f6ff']); this.trails = new Trails(s, 16); this.rings(); this.setTrack(0, false);
     this.karts = []; this.shots = new Map(); this.time = 0; this.o = new T.Object3D(); this.camS = null; this.shake = 0; this.slow = 0; this.frames = 0; this.setQuality(this.q);
     canvas.addEventListener('webglcontextrestored', () => { this.bake(); this.dirty = true; }); // 탭이 그래픽 메모리를 비웠다 돌아오면 하늘을 다시 굽는다
-    addEventListener('resize', () => this.resize()); this.resize(); this.tale = new Stage(this);
+    this.resize(); this.tale = new Stage(this);
   }
   bake() {
     const ss = new T.Scene(), dome = sky(); ss.add(dome); new T.CubeCamera(.1, 100, this.rt).update(this.r, ss); this.envRT?.dispose();
@@ -49,7 +49,8 @@ export class View {
     const S = [512, 1024, 1536, 2048][q]; if (this.sun.shadow.mapSize.x !== S) { this.sun.shadow.mapSize.set(S, S); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null; }
     this.isle.setDensity(DENSE[q]); this.resize();
   }
-  resize() { const w = innerWidth, h = innerHeight; this.r.setSize(w, h, false); if (this.q > 0 && this.post.ok) this.post.size(this.r.domElement.width, this.r.domElement.height, this.q > 1 ? 4 : 2); this.cam.aspect = w / h; this.portrait = h > w; this.cam.updateProjectionMatrix(); this.dirty = true; }
+  fit() { if (innerWidth !== this.w || innerHeight !== this.h) this.resize(); } // 매 화면 확인한다. 사파리는 돌린 뒤 크기를 늦게 알려줄 때가 있다
+  resize() { const w = this.w = innerWidth, h = this.h = innerHeight; this.r.setSize(w, h, false); if (this.q > 0 && this.post.ok) this.post.size(this.r.domElement.width, this.r.domElement.height, this.q > 1 ? 4 : 2); this.cam.aspect = w / h; this.portrait = h > w; this.cam.updateProjectionMatrix(); this.dirty = true; }
   portraits(char, kart, look = PLAIN, name = '') { // kart가 없으면 캐릭터 얼굴 하나, 있으면 그 카트들에 탄 모습
     const r = this.r, s = new T.Scene(), c = new T.PerspectiveCamera(21, 1, .1, 50), S = 256; s.environment = this.env; s.environmentIntensity = .75; const d = new T.DirectionalLight('#fff0d0', 2.8), rim = new T.DirectionalLight('#9fd4ff', 2); d.position.set(3, 5, 6); rim.position.set(-4, 4, -5); s.add(d, rim);
     r.setPixelRatio(1); r.setSize(S * 2, S * 2, false); const cv = document.createElement('canvas'); cv.width = cv.height = S; const x = cv.getContext('2d');

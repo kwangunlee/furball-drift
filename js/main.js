@@ -178,7 +178,7 @@ function pushLobby() { room.all({ a: 'lobby', l: lobby, level, n: pick.n, m: pic
 function paintLobby() {
   $('players').innerHTML = lobby.map(p => `<li><img src="${face(p.char, p.look)}" alt=""><b>${label(p)}</b><span>${p.id === myId ? '나' : p.id === 0 ? '방장' : '친구'}</span></li>`).join('');
   paintTracks(); $('lobby-start').hidden = !room; $('lobby-start').disabled = lobby.length < 2;
-  $('lobby-note').textContent = !room ? '방장이 출발을 누르면 시작해요.' : lobby.length < 2 ? '다른 탭에서 "방 들어가기"를 누르고 이 숫자를 넣어 주세요.' : '빈자리는 AI 친구들이 채워요. 같이 할 때는 카트 성능이 모두 같아요.';
+  $('lobby-note').textContent = !room ? '방장이 출발을 누르면 시작해요.' : lobby.length < 2 ? '다른 기기에서 "방 들어가기"를 누르고 이 숫자를 넣어 주세요.' : '빈자리는 AI 친구들이 채워요. 같이 할 때는 카트 성능이 모두 같아요.';
 }
 const okTrack = d => Number.isInteger(d.n) && !!TRACKS[d.n], okKart = k => C.KARTS[k] ? k : 0;
 const tidy = p => ({ ...p, look: cleanLook(p.look), name: cleanName(p.name) }); // 다른 탭에서 온 이름과 차림은 확인하고 쓴다
@@ -245,6 +245,9 @@ pad.addEventListener('pointermove', e => { if (e.pointerId !== sid) return; cons
 const up = e => { if (e.pointerId !== sid) return; sid = null; input.touch = 0; knob.classList.remove('on'); knob.firstElementChild.style.transform = ''; };
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) { pad.addEventListener(n, up); $('drift').addEventListener(n, () => { input.drift = false; $('drift').classList.remove('on'); }); }
 $('drift').addEventListener('pointerdown', e => { input.drift = true; $('drift').classList.add('on'); try { $('drift').setPointerCapture(e.pointerId); } catch {} });
+for (const id of ['steer', 'drift', 'item', 'rush']) $(id).addEventListener('touchstart', e => e.preventDefault(), { passive: false }); // 아이폰에서 화면 끝을 밀어 뒤로 가거나 길게 눌러 돋보기가 뜨는 것을 막는다
+for (const n of ['pointerup', 'touchend', 'keydown']) document.addEventListener(n, () => A.wake(), { passive: true }); // 전화나 화면 꺼짐으로 멈춘 소리는 다음에 손댈 때 다시 켠다
+addEventListener('focusout', () => setTimeout(() => scrollTo(0, 0), 50)); // 아이폰은 자판이 닫힌 뒤 화면이 밀려 있을 때가 있다
 $('item').addEventListener('pointerdown', () => useItem()); $('rush').addEventListener('pointerdown', () => useRush());
 for (const n of ['contextmenu', 'gesturestart', 'dblclick']) document.addEventListener(n, e => e.preventDefault());
 document.addEventListener('touchmove', e => { if (state === 'race') e.preventDefault(); }, { passive: false });
@@ -381,7 +384,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) { A.s
 let idle = 0;
 function frame(now) {
   requestAnimationFrame(frame);
-  const dt = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now; if (busy) return;
+  const dt = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now; view.fit(); if (busy) return;
   if (paused) { if (view.dirty) { view.dirty = false; view.draw(world, focus, 0, mode); } return; } // 멈춘 채 화면을 돌려도 비지 않게
   view.dirty = false;
   const k = world.karts[focus];

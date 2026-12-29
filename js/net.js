@@ -1,4 +1,4 @@
-// 탭끼리 직접 연결(WebRTC). PeerJS 공개 서버는 서로를 찾을 때만 쓴다.
+// 기기끼리 직접 연결(WebRTC). PeerJS 공개 서버는 서로를 찾을 때만 쓴다. 다른 와이파이끼리도 공유기가 허락하면 이어지지만, 통신사 데이터처럼 막힌 망에는 중계(TURN) 서버가 따로 있어야 한다.
 const PREFIX = 'furball-drift-kart-';
 const q = new URLSearchParams(location.search);
 const OPT = q.get('peer') ? { host: q.get('peer').split(':')[0], port: +q.get('peer').split(':')[1] || 9000, path: '/' } : {};
@@ -7,7 +7,7 @@ const ERR = {
   'peer-unavailable': '그 코드의 방을 찾지 못했어요. 코드를 다시 확인해 주세요.',
   'browser-incompatible': '이 브라우저는 같이 하기를 지원하지 않아요.',
 };
-const why = e => ERR[e?.type] || '연결하지 못했어요. 두 탭이 같은 와이파이에 있고 인터넷이 되는지 확인해 주세요.';
+const why = e => ERR[e?.type] || '연결하지 못했어요. 두 기기 모두 인터넷이 되는지 확인하고 다시 해 주세요. 계속 안 되면 같은 와이파이로 바꿔 보세요.';
 const later = (ms, f) => setTimeout(f, ms);
 
 class Link { // 10초 넘게(트랙을 새로 만드는 시간 포함) 소식이 없으면 끊긴 것으로 본다

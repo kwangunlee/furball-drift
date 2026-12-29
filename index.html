@@ -5,9 +5,10 @@
 <title>털뭉치 드리프트</title>
 <meta name="claude:search" content="털뭉치 드리프트(Furball Drift), 고양이, 공주, 수달, 개구리 같은 친구 18명이 섬, 사막, 밤 축제, 도심, 눈길, 정글 동굴을 달리는 3D 카트 레이싱 게임. 혼자서 하는 6장 30화 이야기에서 사라진 황금 방울을 쫓고, 그랑프리 컵에서 순위 점수를 겨루고, 모은 토큰으로 카트를 강화하고 캐릭터를 꾸민다. 드리프트 부스트와 아이템 12가지로 8명이 3바퀴를 달린다. 태블릿 터치와 키보드로 조작한다. An original animal kart racing game with grand prix cups and kart upgrades, for tablets.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="털뭉치 드리프트"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#3b2340">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'%3E%3Cpath d='M8 4l12 9h8l12-9v24a16 16 0 0 1-32 0z' fill='%23f5a445'/%3E%3Ccircle cx='18' cy='26' r='3'/%3E%3Ccircle cx='30' cy='26' r='3'/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/180.png">
 <link rel="stylesheet" href="vendor/fonts.css">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -49,10 +50,10 @@
 <main id="cast" class="card" hidden><div class="row seg tabs" role="group" aria-label="내 캐릭터와 카트"></div><div id="chars" role="group" aria-label="캐릭터 고르기"></div>
   <div id="who"><div id="who-row"><h3 id="who-name"></h3><button id="rename" type="button">이름 바꾸기</button></div>
     <form id="name-form" hidden><input id="name-input" maxlength="7" autocomplete="off" enterkeyhint="done" aria-label="새 이름, 일곱 글자까지"><button id="name-dice" type="button">추천</button><button id="name-ok">저장</button></form>
-    <p id="who-say" aria-live="polite"></p></div><button class="main" id="cast-ok" type="button">좋아!</button></main>
+    <p id="who-say" aria-live="polite"></p></div><div class="row go"><button class="main" id="cast-ok" type="button">좋아!</button></div></main>
 
 <main id="dress" class="card" hidden><div class="row seg tabs" role="group" aria-label="내 캐릭터와 카트"></div><div class="top"><div class="seg" id="slots" role="group" aria-label="꾸밀 곳"></div><span class="wallet"></span></div>
-  <div id="wear" role="group" aria-label="꾸미기 고르기"></div><div class="row"><button id="dress-off" type="button" hidden>안 살래요</button><button class="main" id="dress-ok" type="button">좋아!</button></div></main>
+  <div id="wear" role="group" aria-label="꾸미기 고르기"></div><div class="row go"><button id="dress-off" type="button" hidden>안 살래요</button><button class="main" id="dress-ok" type="button">좋아!</button></div></main>
 
 <main id="tale" class="card" hidden><div class="top"><h2>사라진 황금 방울</h2><span id="tale-sum" aria-label="모은 별"></span></div><div class="top"><div id="tale-shards" aria-label="울림 조각"></div><span class="wallet"></span></div>
   <div id="tale-ch" role="group" aria-label="장 고르기"></div><div id="tale-head"></div><ol id="tale-path"></ol><div id="tale-stage"></div>
@@ -62,7 +63,7 @@
   <button id="te-garage" type="button" hidden>차고에서 카트 강화하기</button><div class="row go"><button id="te-map" type="button">지도로</button><button class="main" id="te-next" type="button">다음 이야기</button></div></main>
 
 <main id="cups" class="card" hidden><div class="top"><h2>그랑프리</h2><span class="wallet"></span></div><p id="cup-note"></p><ul id="cup-list"></ul>
-  <button type="button" class="mycar"></button><div class="aid"></div><button id="cups-back" type="button">돌아가기</button></main>
+  <button type="button" class="mycar"></button><div class="aid"></div><div class="row go"><button id="cups-back" type="button">돌아가기</button></div></main>
 
 <main id="quick" class="card" hidden><h2>한 판 달리기</h2><div class="tracks" role="group" aria-label="트랙 고르기"></div><div class="row"><button type="button" class="mirror toggle">거울 트랙</button><button type="button" class="mycar"></button></div>
   <div class="row seg" role="group" aria-label="난이도"><button type="button" data-level="0">쉬움</button><button type="button" data-level="1">보통</button><button type="button" data-level="2">어려움</button></div><div class="aid"></div>
@@ -70,19 +71,19 @@
 
 <main id="garage" class="card" hidden><div class="row seg tabs" role="group" aria-label="내 캐릭터와 카트"></div><span class="wallet"></span><div id="karts" role="group" aria-label="카트 고르기"></div>
   <div id="kart-info"><h3 id="kart-name"></h3><p id="kart-note"></p><ul id="stats"></ul></div>
-  <div class="row"><button id="garage-back" type="button">돌아가기</button><button class="main" id="kart-go" type="button"></button></div></main>
+  <div class="row go"><button id="garage-back" type="button">돌아가기</button><button class="main" id="kart-go" type="button"></button></div></main>
 
 <main id="code" class="card" hidden><h2>방 번호를 넣어 주세요</h2>
   <form id="code-form"><input id="code-input" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="0000" aria-label="방 번호 4자리"><button class="main" id="join-go">들어가기</button></form>
   <button id="code-back" type="button">돌아가기</button></main>
 
 <main id="lobby" class="card" hidden><h2>방 번호</h2><output id="room-code"></output><p id="lobby-note"></p><ul id="players"></ul><div class="tracks" role="group" aria-label="트랙 고르기"></div><button type="button" class="mirror toggle">거울 트랙</button>
-  <button class="main" id="lobby-start" type="button">출발!</button><button id="lobby-back" type="button">나가기</button></main>
+  <div class="row go"><button id="lobby-back" type="button">나가기</button><button class="main" id="lobby-start" type="button">출발!</button></div></main>
 
 <main id="results" class="card" hidden><h2 id="results-title"></h2><p id="record" hidden></p><div id="earn"><ul id="pay"></ul><output id="pay-sum"></output></div><ol id="standings"></ol><p id="results-note"></p>
-  <div class="row"><button class="main" id="again" type="button">한 판 더</button><button id="results-home" type="button">처음으로</button></div></main>
+  <div class="row go"><button class="main" id="again" type="button">한 판 더</button><button id="results-home" type="button">처음으로</button></div></main>
 
-<main id="ceremony" class="card" hidden><div id="cer-cup"></div><h2 id="cer-title"></h2><output id="cer-pay"></output><p id="cer-note"></p><ol id="cer-list"></ol><div class="row"><button class="main" id="cer-garage" type="button">차고로 가기</button><button id="cer-home" type="button">처음으로</button></div></main>
+<main id="ceremony" class="card" hidden><div id="cer-cup"></div><h2 id="cer-title"></h2><output id="cer-pay"></output><p id="cer-note"></p><ol id="cer-list"></ol><div class="row go"><button class="main" id="cer-garage" type="button">차고로 가기</button><button id="cer-home" type="button">처음으로</button></div></main>
 
 <main id="help" class="card" hidden><h2>조작 방법</h2>
   <p>가속은 저절로 되고, 길도 저절로 따라가요. <b>왼손</b>은 화면 왼쪽을 누르고 좌우로 살살 밀어서 옆으로 옮기고, <b>오른손</b>은 드리프트와 아이템 버튼을 눌러요. 직접 운전하고 싶으면 <b>조종 도우미</b>를 줄여요.</p>
@@ -92,7 +93,7 @@
   <p>길에 놓인 <b>털실 토큰</b>을 줍고 드리프트하면 <b>질주</b> 버튼이 차올라요. 가득 차면 눌러서 가장 빠르게 달려요. 모은 토큰은 카트를 사고 강화하거나, 모자와 날개로 캐릭터를 꾸미는 데 써요.</p>
   <p><b>이야기</b>는 혼자서 하는 모험이에요. 화마다 임무가 다르고, 별을 세 개까지 모을 수 있어요. 장을 끝내면 새 친구나 특별한 꾸미기를 받아요.</p>
   <ul id="help-items"></ul><p class="kbd">키보드: 방향키, 드리프트는 스페이스, 아이템은 X, 질주는 Z</p>
-  <button class="main" id="help-close" type="button">알겠어요</button></main>
+  <div class="row go"><button class="main" id="help-close" type="button">알겠어요</button></div></main>
 
 <main id="pause" class="card" hidden><h2>잠깐 멈춤</h2><p id="pause-note"></p><div class="aid"></div><button class="main" id="resume" type="button">계속 달리기</button><button id="quit" type="button">그만하기</button></main>
 <p id="toast" role="status" hidden></p>

@@ -16,6 +16,7 @@ export function unlock() { // 화면을 처음 누를 때 불러야 소리가 �
   }
   if (ctx.state !== 'running') ctx.resume().catch(() => {});
 }
+export const wake = () => { if (ctx && ctx.state !== 'running' && !document.hidden) ctx.resume().catch(() => {}); };
 function note(f, t, d, type = 'triangle', vol = .2, to = f, out = master) {
   const o = ctx.createOscillator(), g = ctx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t); if (to !== f) o.frequency.exponentialRampToValueAtTime(to, t + d);
