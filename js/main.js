@@ -22,7 +22,7 @@ let S = C.restore(store.get('save', '')); if (!C.charOpen(S, me)) me = 0; await 
 let race = { gp: false, level: 1 }, shop = 0, busy = false, gid = 0, settledPay = null;
 const persist = () => store.set('save', JSON.stringify(S));
 let room = null, guest = null, lobby = [], myId = 0, useCount = 0, sendT = 0, seen = null, resultsAt = 0;
-const fmt = t => `${Math.floor(t / 60)}:${(t % 60).toFixed(2).padStart(5, '0')}`;
+const fmt = t => { const cs = Math.round(t * 100); return `${Math.floor(cs / 6000)}:${(cs % 6000 / 100).toFixed(2).padStart(5, '0')}`; };
 
 // --- 아이템 그림 ---
 const svg = s => `<svg viewBox="0 0 48 48" aria-hidden="true">${s}</svg>`;
@@ -239,9 +239,17 @@ addEventListener('keydown', e => {
 addEventListener('keyup', e => input.keys.delete(e.code));
 addEventListener('blur', () => { input.keys.clear(); input.drift = false; });
 const pad = $('steer'), knob = $('knob'); let sid = null, sx = 0;
-pad.addEventListener('pointerdown', e => { if (sid !== null) return; sid = e.pointerId; sx = e.clientX; try { pad.setPointerCapture(sid); } catch {} knob.style.left = e.clientX + 'px'; knob.style.top = e.clientY + 'px'; knob.classList.add('on'); });
+pad.addEventListener('pointerdown', e => {
+  if (sid !== null) return;
+  sid = e.pointerId; sx = e.clientX;
+  try { pad.setPointerCapture(sid); } catch {}
+  // Keep the indicator in the steering half even when the thumb starts on the bezel.
+  knob.style.left = `clamp(calc(var(--l) + var(--rail) / 2), ${sx}px, calc(50vw - var(--rail) / 2))`;
+  knob.style.top = `clamp(calc(var(--t) + 34px), ${e.clientY}px, calc(100% - var(--b) - 34px))`;
+  knob.classList.add('on');
+});
 pad.addEventListener('pointermove', e => { if (e.pointerId !== sid) return; const d = e.clientX - sx, m = Math.max(58, Math.min(90, innerWidth * .07)); if (Math.abs(d) > m * 1.35) sx = e.clientX - Math.sign(d) * m * 1.35; // 손가락이 멀리 가도 되돌리면 바로 반응한다
-  const u = Math.max(0, Math.min(1, (Math.abs(d) - 5) / (m - 5))); input.touch = Math.sign(d) * u ** 1.15; knob.firstElementChild.style.transform = `translateX(${Math.sign(d) * u * 62}px)`; }); // 조금 밀면 살짝, 많이 밀면 크게
+  const u = Math.max(0, Math.min(1, (Math.abs(d) - 5) / (m - 5))); input.touch = Math.sign(d) * u ** 1.15; knob.firstElementChild.style.transform = `translateX(calc((var(--rail) - var(--handle)) * ${Math.sign(d) * u * .5}))`; }); // 조금 밀면 살짝, 많이 밀면 크게
 const up = e => { if (e.pointerId !== sid) return; sid = null; input.touch = 0; knob.classList.remove('on'); knob.firstElementChild.style.transform = ''; };
 for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) { pad.addEventListener(n, up); $('drift').addEventListener(n, () => { input.drift = false; $('drift').classList.remove('on'); }); }
 $('drift').addEventListener('pointerdown', e => { input.drift = true; $('drift').classList.add('on'); try { $('drift').setPointerCapture(e.pointerId); } catch {} });
@@ -262,12 +270,52 @@ function togglePause() { if (state !== 'race') return; const o = $('pause').hidd
 // --- 달리는 중 표시 ---
 const ROLL = Object.keys(ICON); let count = 9, lastHud = {}, bannerT = 0;
 const set = (id, v) => { if (lastHud[id] !== v) { lastHud[id] = v; $(id).innerHTML = v; return true; } };
-const pop = id => $(id).animate?.([{ scale: 1.45 }, { scale: .92 }, { scale: 1 }], { duration: 220, easing: 'ease-out' });
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const pop = id => !reduced.matches && $(id).animate?.([{ scale: 1.12 }, { scale: .97 }, { scale: 1 }], { duration: 220, easing: 'ease-out' });
 let shownV = 0;
-function banner(t, cls = '', d = 1.2) { $('banner').textContent = t; $('banner').className = cls; void $('banner').offsetWidth; $('banner').classList.add('pop'); bannerT = d; }
-const map = $('map'), mx = map.getContext('2d'); map.width = map.height = 260;
-const M = (x, z) => [130 - x * .66 + 0, 130 - z * .72]; // 출발 방향과 화면 방향이 맞도록 뒤집는다
-let path; function drawMap() { path = new Path2D(); track.pts.forEach((p, i) => path[i ? 'lineTo' : 'moveTo'](...M(p.x, p.z))); path.closePath(); }
+function banner(t, cls = '', d = 1.2) {
+  const el = $('banner');
+  el.textContent = t; el.className = cls;
+  el.style.setProperty('--letters', Math.max(1, String(t).length));
+  void el.offsetWidth; el.classList.add('pop'); bannerT = d;
+}
+// Bake the route once at uniform scale, leaving room for karts on the shoulders.
+const map = $('map'), mx = map.getContext('2d'), route = document.createElement('canvas');
+map.width = map.height = route.width = route.height = 320;
+let mapX, mapZ, mapScale;
+const mapPos = (x, z) => [160 - (x - mapX) * mapScale, 160 - (z - mapZ) * mapScale];
+function drawMap() {
+  const xs = track.pts.map(p => p.x), zs = track.pts.map(p => p.z);
+  const l = Math.min(...xs), r = Math.max(...xs), a = Math.min(...zs), b = Math.max(...zs);
+  mapX = (l + r) / 2; mapZ = (a + b) / 2; mapScale = 236 / Math.max(r - l, b - a);
+  const ctx = route.getContext('2d'), path = new Path2D();
+  track.pts.forEach((p, i) => path[i ? 'lineTo' : 'moveTo'](...mapPos(p.x, p.z))); path.closePath();
+  ctx.clearRect(0, 0, 320, 320); ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#3b2340'; ctx.lineWidth = 23; ctx.stroke(path);
+  ctx.strokeStyle = '#fff4e0'; ctx.lineWidth = 14; ctx.stroke(path);
+  const p = track.pts[0];
+  ctx.save(); ctx.translate(...mapPos(p.x, p.z)); ctx.rotate(-p.h);
+  for (let i = 0; i < 8; ++i) {
+    ctx.fillStyle = (i + (i >> 2)) % 2 ? '#fff' : '#3b2340';
+    ctx.fillRect(i % 4 * 7 - 14, (i >> 2) * 7 - 7, 7, 7);
+  }
+  ctx.restore();
+}
+function drawPositions(k) {
+  mx.clearRect(0, 0, 320, 320); mx.drawImage(route, 0, 0);
+  for (const o of world.karts) {
+    if (o.out || o === k) continue;
+    mx.beginPath(); mx.arc(...mapPos(o.x, o.z), o.human || o.role === 'run' ? 12 : 9, 0, 2 * Math.PI);
+    mx.fillStyle = COLORS.paint[o.look?.paint] || CHARS[o.char].cart; mx.fill();
+    mx.lineWidth = 3; mx.strokeStyle = '#fff'; mx.stroke();
+  }
+  if (k.out) return;
+  mx.save(); mx.translate(...mapPos(k.x, k.z)); mx.rotate(-k.h); mx.lineJoin = 'round';
+  mx.beginPath(); mx.moveTo(0, -21); mx.lineTo(16, 15); mx.lineTo(0, 9); mx.lineTo(-16, 15); mx.closePath();
+  mx.strokeStyle = '#3b2340'; mx.lineWidth = 11; mx.stroke();
+  mx.fillStyle = '#ffd166'; mx.fill(); mx.strokeStyle = '#fff'; mx.lineWidth = 4; mx.stroke();
+  mx.restore();
+}
 function feed(t, cls = '') { const p = document.createElement('p'); p.textContent = t; p.className = cls; $('feed').prepend(p); while ($('feed').children.length > 4) $('feed').lastChild.remove(); setTimeout(() => p.remove(), 1500); }
 function hud(dt) {
   const k = world.karts[focus], t = world.t;
@@ -284,8 +332,7 @@ function hud(dt) {
   const off = Math.abs(wrap(k.h - at(k.s).h)); $('wrong').hidden = !(off > 2.1 && t > 1 && k.spin <= 0 && !k.fin);
   const w = danger(k); if (set('warn', w ? ICON[w[0]] + `<span>${w[1]}</span>` : '')) { $('warn').hidden = !w; if (w) A.sfx('warn'); }
   const l = chargeLevel(k.charge); if (lastHud.l !== l) { $('drift').dataset.l = l; lastHud.l = l; }
-  mx.clearRect(0, 0, 260, 260); mx.lineJoin = 'round'; mx.strokeStyle = '#3b2340'; mx.lineWidth = 20; mx.stroke(path); mx.strokeStyle = '#fff4e0'; mx.lineWidth = 11; mx.stroke(path);
-  [...world.karts].sort((a, b) => (a.i === focus) - (b.i === focus)).forEach(o => { if (o.out) return; mx.beginPath(); mx.arc(...M(o.x, o.z), o.i === focus ? 12 : o.human || o.role === 'run' ? 10 : 7, 0, 7); mx.fillStyle = CHARS[o.char].cart; mx.fill(); mx.lineWidth = o.i === focus ? 5 : 2.5; mx.strokeStyle = o.i === focus ? '#ffd166' : '#fff'; mx.stroke(); });
+  drawPositions(k);
 }
 // 곧 맞을 것 같으면 미리 알려 준다
 function danger(k) {

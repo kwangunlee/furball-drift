@@ -86,7 +86,7 @@ export function furMat(layers, len, dens) {
     s.fragmentShader = `varying float vH; varying vec3 vP;
       vec3 h3(vec3 p) { p = fract(p * vec3(.1031, .1030, .0973)); p += dot(p, p.yxz + 33.33); return fract((p.xxy + p.yxx) * p.zyx); }\n` + s.fragmentShader.replace('#include <color_fragment>', `#include <color_fragment>
       vec3 fq = mat3(.74, .43, -.52, -.57, .81, -.13, .36, .4, .84) * vP * ${(dens * 1.55).toFixed(1)}; float fz = clamp((length(fwidth(fq)) - .55) * 1.1, 0., 1.), al = pow(max(0., 1. - vH), 1.4), tone = .5;
-      if (fz < .98) { vec3 fc = floor(fq), fh = h3(fc); float tall = .45 + .55 * fh.x, u = vH / tall, dd = length(fract(fq) - .5 - (fh - .5) * .34); float st = smoothstep(.12, -.12, dd - .66 * (1. - .72 * u * u)) * step(u, 1.); al = mix(st, al, fz); tone = mix(fh.y, .5, fz); }
+      if (fz < .98) { vec3 fc = floor(fq), fh = h3(fc); float tall = .45 + .55 * fh.x, u = vH / tall, dd = length(fract(fq) - .5 - (fh - .5) * .34); float st = (1. - smoothstep(-.12, .12, dd - .66 * (1. - .72 * u * u))) * step(u, 1.); al = mix(st, al, fz); tone = mix(fh.y, .5, fz); }
       if (al < .3) discard; diffuseColor.a = al;
       float clump = sin(vP.x * 9. + sin(vP.y * 7.) * 1.6) * sin(vP.y * 8. + sin(vP.z * 9.) * 1.4);
       diffuseColor.rgb *= (.83 + .23 * vH) * (.955 + .09 * tone) * (1. + .045 * clump);`)

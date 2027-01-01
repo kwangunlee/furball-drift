@@ -1,6 +1,7 @@
 // 꾸미기 물건의 모양. 모자는 머리 위 테두리가 원점이고, 안경은 두 눈 사이가 원점이다. 카메라가 주로 뒤에서 보므로 뒷모습도 살린다.
 import * as T from '../vendor/three.min.js';
 import { Parts, Blob, pillow, rbox, tube, warp, orb as ball, lowball, cyl, cone } from './shapes.js';
+import { eyeSeat } from './friends.js';
 const side = [-1, 1], ringG = (r, t, a = 6.2832, s = 30) => new T.TorusGeometry(r, t, 8, s, a), flat = Math.PI / 2;
 const paw = (p, col, x, y, z, k, rx = 0, ry = 0) => { p.add(ball, col, x, y - .03 * k, z, .1 * k, .08 * k, .04 * k, rx, ry); for (const [a, b] of [[-.1, .06], [-.035, .11], [.035, .11], [.1, .06]]) p.add(lowball, col, x + a * k, y + b * k, z, .035 * k, .045 * k, .03 * k, rx, ry); return p; };
 const starG = pillow(Array.from({ length: 10 }, (_, i) => { const a = -i * .6283, r = i % 2 ? .5 : 1; return [Math.sin(a) * r, Math.cos(a) * r]; }), .3);
@@ -74,15 +75,15 @@ const HAT = {
     for (const [y, z, a, k] of [[.68, .12, .15, .8], [.7, -.2, -.35, 1], [.52, -.52, -.95, 1.05], [.22, -.72, -1.4, .9]]) m.matte.add(cone, '#ffb02e', 0, y, z, .15 * k, .32 * k, .08, a);
   },
 };
-const lens = (m, s, g, col, k = 1) => m.glossy.add(g, col, s * m.X, 0, .1, k, k, 1, 0, s * .24);
+const lens = (m, s, g, col, k = 1) => m.glossy.add(g, col, s * m.X, 0, .135, k, k, 1, 0, s * .24);
 const FACE = {
   round(m) { for (const s of side) { m.gold.add(ringG(.205, .026, 6.2832, 28), '#ffc93c', s * m.X, 0, .12, 1, 1, 1, 0, s * .24).add(tube([[s * (m.X + .19), .03, .07], [s * .68, .05, -.22]], .018, 6, 5), '#ffc93c'); m.glossy.add(cyl, '#ffffff', s * m.X + .07, .09, .145, .018, .11, .008, 0, 0, -.7); } m.gold.add(tube([[-m.X + .19, .02, .165], [0, .07, .2], [m.X - .19, .02, .165]], .02, 8, 6), '#ffc93c'); },
-  shades(m) { for (const s of side) { lens(m, s, rbox(.4, .28, .08, .038, 3), '#1c1824'); m.glossy.add(rbox(.13, .03, .02, .009, 1), '#8f88a8', s * m.X - .06, .07, .15, 1, 1, 1, 0, s * .24, .5).add(tube([[s * (m.X + .18), .06, .07], [s * .7, .05, -.24]], .022, 6, 5), '#1c1824'); } m.glossy.add(rbox(.2, .06, .06, .025, 1), '#1c1824', 0, .07, .16); },
-  heart(m) { for (const s of side) { m.glossy.add(heartG, '#ff4f86', s * m.X, .0, .1, .215, .215, .22, 0, s * .24).add(ball, '#ffd0e0', s * m.X - .08, .07, .155, .035, .055, .015, 0, 0, .5).add(tube([[s * (m.X + .2), .04, .07], [s * .7, .05, -.24]], .02, 6, 5), '#ff4f86'); } m.glossy.add(tube([[-.08, .02, .16], [0, .06, .18], [.08, .02, .16]], .025, 6, 6), '#ff4f86'); },
+  shades(m) { for (const s of side) { lens(m, s, rbox(.4, .28, .08, .038, 3), '#1c1824'); m.glossy.add(rbox(.13, .03, .02, .009, 1), '#8f88a8', s * m.X - .06, .07, .182, 1, 1, 1, 0, s * .24, .5).add(tube([[s * (m.X + .18), .06, .07], [s * .7, .05, -.24]], .022, 6, 5), '#1c1824'); } m.glossy.add(rbox(2 * (m.X - .16), .06, .06, .025, 1), '#1c1824', 0, .07, .173); },
+  heart(m) { for (const s of side) { m.glossy.add(heartG, '#ff4f86', s * m.X, 0, .13, .215, .215, .22, 0, s * .24).add(ball, '#ffd0e0', s * m.X - .08, .07, .185, .035, .055, .015, 0, 0, .5).add(tube([[s * (m.X + .2), .04, .07], [s * .7, .05, -.24]], .02, 6, 5), '#ff4f86'); } m.glossy.add(tube([[.17 - m.X, .02, .164], [0, .06, .18], [m.X - .17, .02, .164]], .025, 6, 6), '#ff4f86'); },
   nose(m) { m.glossy.add(ball, '#f2303c', 0, m.ny, m.nz + .05, .15).add(lowball, '#ffc9c9', -.05, m.ny + .06, m.nz + .17, .03); },
   stache(m) { for (const s of side) m.matte.add(tube([[0, m.ny - .1, m.nz + .03], [s * .13, m.ny - .15, m.nz + .03], [s * .26, m.ny - .13, m.nz - .03], [s * .36, m.ny - .01, m.nz - .09]], .05, 14, 7), '#4a2c1e').add(ball, '#4a2c1e', s * .1, m.ny - .125, m.nz + .03, .11, .065, .06, 0, 0, s * -.2).add(lowball, '#4a2c1e', s * .36, m.ny, m.nz - .09, .05); },
   patch(m) { m.matte.add(ball, '#2c2433', -m.X, 0, .06, .22, .23, .1, 0, -.24).add(tube([[-m.X, .14, .12], [.1, .28, .07], [.5, .36, -.25], [.45, .3, -.85], [0, .16, -1.14], [-.5, .04, -.85], [-.68, 0, -.3], [-m.X - .14, .02, .06]], .025, 40, 5), '#2c2433'); paw(m.matte, '#ff8fb2', -m.X, 0, .165, .75, 0, -.24); },
-  goggles(m) { for (const s of side) { m.matte.add(ringG(.215, .06, 6.2832, 28), '#8a5a36', s * m.X, 0, .1, 1, 1, 1.3, 0, s * .24); m.gold.add(ringG(.2, .025, 6.2832, 28), '#ffc93c', s * m.X, 0, .17, 1, 1, 1, 0, s * .24); m.glossy.add(cyl, '#ffb347', s * m.X, 0, .13, .195, .05, .195, flat, 0, s * -.24).add(cyl, '#fff3c4', s * m.X - .06, .06, .17, .02, .13, .01, 0, 0, -.7); m.matte.add(tube([[s * (m.X + .2), .02, .05], [s * .72, .04, -.28], [s * .62, .06, -.8], [0, .08, -1.16]], .06, 18, 6), '#5b3320'); } m.matte.add(rbox(.16, .09, .08, .03, 1), '#8a5a36', 0, .02, .16); },
+  goggles(m) { for (const s of side) { m.matte.add(ringG(.215, .06, 6.2832, 28), '#8a5a36', s * m.X, 0, .1, 1, 1, 1.3, 0, s * .24); m.gold.add(ringG(.2, .025, 6.2832, 28), '#ffc93c', s * m.X, 0, .17, 1, 1, 1, 0, s * .24); m.glossy.add(cyl, '#ffb347', s * m.X, 0, .13, .195, .05, .195, flat, 0, s * -.24).add(cyl, '#fff3c4', s * m.X - .06, .06, .17, .02, .13, .01, 0, 0, -.7); m.matte.add(tube([[s * (m.X + .2), .02, .05], [s * .72, .04, -.28], [s * .62, .06, -.8], [0, .08, -1.16]], .06, 18, 6), '#5b3320'); } m.matte.add(rbox(2 * (m.X - .18), .09, .08, .03, 1), '#8a5a36', 0, .02, .16); },
   mask(m) { for (const s of side) { const w = new Blob(6, .05).add(ball, '#7a4fd0', s * m.X, .0, .05, .27, .21, .1, 0, s * .3).add(ball, '#7a4fd0', s * (m.X + .24), .13, -.04, .16, .12, .07, 0, s * .7, s * .5); m.matte.add(w.geo(), '#7a4fd0'); m.glossy.add(ball, '#fffdf8', s * m.X, -.01, .125, .125, .1, .05, 0, s * .3).add(ball, '#2a1636', s * (m.X - .02), -.01, .165, .06, .075, .025, 0, s * .25).add(lowball, '#ffffff', s * (m.X - .02) + .03, .03, .187, .02); m.gold.add(ringG(.13, .02, 6.2832, 24), '#ffd95e', s * m.X, -.01, .135, 1, .82, 1, 0, s * .3).add(starG, '#ffe27a', s * (m.X + .27), .19, .06, .075, .075, .05, 0, s * .6); m.matte.add(tube([[s * (m.X + .24), .08, 0], [s * .72, .05, -.4], [0, .06, -1.14]], .022, 14, 5), '#ffd95e'); } m.matte.add(ball, '#7a4fd0', 0, .02, .1, .1, .09, .07); m.gold.add(starG, '#ffe27a', 0, .12, .16, .06, .06, .05); },
   stars(m) { for (const s of side) m.glossy.add(starG, s < 0 ? '#ffd23e' : '#6fd0ff', s * (m.X + .19), -.2, .0, .1, .1, .06, 0, s * .75, s * .2).add(starG, '#ff7aa8', s * (m.X + .27), -.07, -.06, .055, .055, .05, 0, s * .85); },
 };
@@ -110,8 +111,8 @@ const SEAT = { princess: [.95, -.12, 1.1], boy: [.88, -.1, 1.14], girl: [.98, -.
 const NOSE = { princess: [.33, .59], boy: [.33, .59], girl: [.33, .59], otter: [.345, .7], frog: [.36, .62], penguin: [.3, .78], dino: [.33, .73], unicorn: [.3, .69] };
 export const seat = c => SEAT[c.id] || [.86, -.02, 1];
 export function wearGeo(slot, id, c) {
-  const m = { matte: new Parts(), glossy: new Parts(), gold: new Parts(), fuzz: new Parts() }, frog = c.id === 'frog';
-  if (slot === 'face') { const e = frog ? .86 : .5, ez = frog ? .27 : c.id === 'penguin' ? .585 : c.hair ? .535 : c.patch ? .585 : .565, n = NOSE[c.id] || [.31, .7]; Object.assign(m, { X: frog ? .345 : .265, ny: n[0] - e, nz: n[1] - ez, eye: [0, e, ez] }); }
+  const m = { matte: new Parts(), glossy: new Parts(), gold: new Parts(), fuzz: new Parts() };
+  if (slot === 'face') { const [X, e, ez] = eyeSeat(c), n = NOSE[c.id] || [.31, .7]; Object.assign(m, { X, ny: n[0] - e, nz: n[1] - ez, eye: [0, e, ez] }); }
   ({ hat: HAT, face: FACE, back: BACK })[slot][id](m);
   return { parts: [['matte', 'matte'], ['glossy', 'glossy'], ['gold', 'gold'], ['fuzz', 'rough']].filter(([k]) => !m[k].empty).map(([k, mat]) => [m[k].geo(), mat]), eye: m.eye };
 }

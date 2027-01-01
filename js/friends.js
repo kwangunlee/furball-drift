@@ -4,11 +4,12 @@ import * as T from '../vendor/three.min.js';
 import { Parts, Blob, rbox, tube, orb as ball, ball as bead, lowball, cyl, cone } from './shapes.js';
 const side = [-1, 1], RAIN = ['#ff7eb0', '#ffb84d', '#ffe35c', '#6fe0a8', '#62c8ff', '#b48bff'];
 // 눈. 개구리는 머리 위 혹에 달린다
+export const eyeSeat = c => c.id === 'frog' ? [.345, .86, .27] : [.265, .5, c.id === 'penguin' ? .615 : c.hair ? .535 : c.patch ? .585 : .565];
 export function eyeGeo(c) {
-  const p = new Parts(), frog = c.id === 'frog', X = frog ? .345 : .265, Z = frog ? .27 : c.id === 'penguin' ? .585 : .535, k = frog ? 1.12 : 1, tilt = frog ? .22 : .32;
+  const p = new Parts(), frog = c.id === 'frog', [X, , Z] = eyeSeat(c), k = frog ? 1.12 : 1, tilt = frog ? .22 : .32;
   for (const s of side) {
-    p.add(ball, '#fffdf8', s * X, 0, Z, .135 * k, .165 * k, .085 * k, 0, s * tilt).add(ball, c.eye, s * (X - .015), -.005, Z + .052 * k, .1 * k, .13 * k, .048, 0, s * .25).add(bead, '#140c12', s * (X - .02), -.005, Z + .077 * k, .064 * k, .09 * k, .032, 0, s * .25);
-    p.add(bead, '#ffffff', s * (X - .02) + .035, .055, Z + .103 * k, .03, .034, .014).add(lowball, '#ffffff', s * (X - .02) - .03, -.05, Z + .102 * k, .014);
+    p.add(ball, '#fffdf8', s * X, 0, Z, .135 * k, .165 * k, .085 * k, 0, s * tilt).add(bead, c.eye, s * (X - .015), -.005, Z + .052 * k, .1 * k, .13 * k, .048, 0, s * .25).add(bead, '#140c12', s * (X - .02), -.005, Z + .077 * k, .064 * k, .09 * k, .032, 0, s * .25);
+    p.add(bead, '#ffffff', s * (X - .02) + .035, .055, Z + .103 * k, .035, .038, .014).add(lowball, '#ffffff', s * (X - .02) - .03, -.05, Z + .102 * k, .014);
     if (c.ears === 'lock' || c.ears === 'pig') for (const [a, b] of [[.13, .1], [.155, .03]]) p.add(tube([[s * (X + a * .6), b + .02, Z + .075], [s * (X + a + .05), b + .075, Z + .03]], .016, 3, 4), c.dark); // 속눈썹
   }
   return p;

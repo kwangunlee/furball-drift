@@ -6,8 +6,8 @@ const paw = (p, col, x, y, z, s, rx = 0) => { p.add(ball, col, x, y, z, s, s * .
 // 바닥, 좌석, 차축, 앞뒤 보호대
 function frame(m, k, pipes = true) {
   m.add(rbox(1.5, .2, 3.1, .09), dark, 0, .38, .05).add(warp(rbox(.92, .85, .2, .09, 3), v => { v.x *= 1 - clamp(v.y, 0, 1) * .3; }), seat, 0, 1.1, -.8, 1, 1, 1, -.2).add(rbox(.95, .2, .8, .09), seat, 0, .72, -.36);
-  for (const s of side) { k.add(tube([[s * .4, .42, 1.12], [s * 1, .42, 1.12]], .06, 4), cr).add(tube([[s * .4, .46, -1.1], [s * 1, .46, -1.1]], .07, 4), cr); if (pipes) k.add(tube([[s * .28, .72, -1.1], [s * .42, .8, -1.5], [s * .44, 1.02, -1.78]], .1), cr).add(cyl, dark, s * .445, 1.045, -1.81, .082, .06, .082, -.7); }
-  k.add(tube([[-.62, .42, 1.55], [-.52, .44, 2.1], [0, .46, 2.24], [.52, .44, 2.1], [.62, .42, 1.55]], .075, 18), cr).add(tube([[-.8, .5, -1.5], [-.7, .5, -1.86], [.7, .5, -1.86], [.8, .5, -1.5]], .07, 14), cr).add(cyl, cr, 0, .98, .58, .035, .75, .035, -.95);
+  for (const s of side) { k.add(tube([[s * .4, .42, 1.12], [s * 1, .42, 1.12]], .06, 4), cr).add(tube([[s * .4, .5, -1.1], [s * 1.06, .5, -1.1]], .07, 4), cr); if (pipes) k.add(tube([[s * .28, .72, -1.1], [s * .42, .8, -1.5], [s * .44, 1.02, -1.78]], .1), cr).add(cyl, dark, s * .445, 1.045, -1.81, .082, .06, .082, -.7); }
+  k.add(tube([[-.62, .42, 1.55], [-.52, .44, 2.1], [0, .46, 2.24], [.52, .44, 2.1], [.62, .42, 1.55]], .075, 18), cr).add(tube([[-.8, .5, -1.5], [-.7, .5, -1.86], [.7, .5, -1.86], [.8, .5, -1.5]], .07, 14), cr).add(cyl, cr, 0, 1.035, .525, .042, .69, .042, .62 - Math.PI / 2);
 }
 const BODY = [
   // 솜방망이
@@ -18,9 +18,8 @@ const BODY = [
   for (const s of [-1, 1]) {
     p.add(warp(rbox(.5, .44, 1.75, .2, 3), v => { v.x += s * Math.cos(v.z * 1.5) * .1; }), c.cart, s * .84, .56, .02);
     p.add(rbox(.1, .1, 1.3, .045), c.trim, s * 1.13, .62, .02);
-    for (const [x, y, z, R, w] of [[1.0, .42, 1.12, .53, .42], [1.06, .5, -1.1, .62, .52]]) p.add(warp(slab(w, .12, 2, .055, 14), v => { const a = v.z * 1.05, q = R + v.y; v.y = Math.cos(a) * q; v.z = Math.sin(a) * q; }), c.cart, s * x, y, z);
-    k.add(tube([[s * .28, .72, -1.1], [s * .42, .8, -1.5], [s * .44, 1.02, -1.78]], .1), cr).add(cyl, dark, s * .445, 1.045, -1.81, .082, .06, .082, -.7);
-    k.add(tube([[s * .4, .42, 1.12], [s * 1, .42, 1.12]], .06, 4), cr).add(tube([[s * .4, .46, -1.1], [s * 1, .46, -1.1]], .07, 4), cr).add(tube([[s * .5, 1.0, -1.45], [s * .5, 1.26, -1.75]], .045, 6), cr);
+    for (const [x, y, z, R, w] of [[1.0, .42, 1.12, .56, .42], [1.06, .5, -1.1, .65, .52]]) p.add(warp(slab(w, .12, 2, .055, 14), v => { const a = v.z * 1.05, q = R + v.y; v.y = Math.cos(a) * q; v.z = Math.sin(a) * q; }), c.cart, s * x, y, z);
+    k.add(tube([[s * .5, 1.0, -1.45], [s * .5, 1.26, -1.75]], .045, 6), cr);
   }
   p.add(warp(rbox(1.7, .09, .44, .04, 3), v => { v.y += v.x * v.x * .16; v.z += v.x * v.x * .12; }), c.trim, 0, 1.24, -1.78, 1, 1, 1, -.2);
   p.add(warp(rbox(1.5, .62, 1.15, .28, 3), v => { const q = clamp((-v.z + .5) / 1.1, 0, 1); v.x *= 1 - q * .22; v.y = v.y * (1 - q * .3) - q * .05; }), c.cart, 0, .84, -1.2); // 둥근 꼬리
@@ -28,9 +27,7 @@ const BODY = [
   p.add(warp(rbox(1.0, .95, .26, .12, 3), v => { v.x *= 1 - clamp(v.y, 0, 1) * .3; }), c.cart, 0, 1.12, -.92, 1, 1, 1, -.2);
   // 발바닥 문장
   p.add(ball, c.trim, 0, .915, 1.0, .19, .06, .16); for (const [x, z] of [[-.21, 1.17], [-.075, 1.27], [.075, 1.27], [.21, 1.17]]) p.add(ball, c.trim, x, .895 - (z - 1) * .12, z, .066, .05, .08);
-  m.add(rbox(1.5, .2, 3.1, .09), dark, 0, .38, .05).add(warp(rbox(.92, .85, .2, .09, 3), v => { v.x *= 1 - clamp(v.y, 0, 1) * .3; }), '#6b4a3a', 0, 1.1, -.8, 1, 1, 1, -.2).add(rbox(.95, .2, .8, .09), '#6b4a3a', 0, .72, -.36);
-  k.add(tube([[-.62, .42, 1.55], [-.52, .44, 2.1], [0, .46, 2.24], [.52, .44, 2.1], [.62, .42, 1.55]], .075, 18), cr).add(tube([[-.8, .5, -1.5], [-.7, .5, -1.86], [.7, .5, -1.86], [.8, .5, -1.5]], .07, 14), cr);
-  k.add(cyl, cr, 0, .98, .58, .035, .75, .035, -.95);
+  frame(m, k);
   },
   // 골판지 상자: 접힌 날개, 테이프, 고양이 귀
   (c, p, m, k) => {
@@ -53,7 +50,7 @@ const BODY = [
     m.add(warp(rbox(1.62, .72, 1.7, .32, 4), v => { const q = clamp((-v.z) / .85, 0, 1); v.x *= 1 - q * .16; }), c.cart, 0, .8, -.98);
     for (let i = 0; i < 26; i++) { const a = i / 26 * 6.283, z = -.38 + Math.cos(a) * 1.02, x = Math.sin(a) * .86; m.add(lowball, '#fff8ee', x, 1.1 + (z > .2 ? .12 : 0), z, .21 + (i % 3) * .02); }
     for (const s of side) { m.add(ball, c.cart, s * .3, 1.72, .95, .14, .46, .1, -.35, 0, s * -.25).add(ball, '#ffb9c8', s * .3, 1.72, 1.02, .08, .34, .06, -.35, 0, s * -.25); p.add(ball, dark, s * .3, .98, 1.86, .085, .11, .05).add(ball, '#ffffff', s * .3 + .03, 1.03, 1.9, .03); m.add(ball, '#ffb3bf', s * .5, .82, 1.84, .12, .07, .05); }
-    p.add(ball, '#ff7d93', 0, .88, 2.06, .1, .07, .06); m.add(ball, '#fff8ee', 0, 1.02, -1.86, .32);
+    p.add(ball, '#ff7d93', 0, .88, 2.06, .1, .07, .06); m.add(ball, '#fff8ee', 0, 1.16, -1.84, .32);
     for (const s of side) m.add(rbox(.46, .3, 1.2, .14, 3), c.trim, s * .95, .52, .02);
   },
   // 통조림 로켓: 둥근 캔 앞머리, 큰 분사구, 지느러미
@@ -71,8 +68,20 @@ const BODY = [
   },
   // 뜨개 바구니: 엮은 테두리, 털실공, 뜨개바늘 날개
   (c, p, m, k) => {
-    frame(m, k); const w = ['#d8a261', '#b67a3e'];
-    for (let j = 0; j < 5; j++) for (let i = 0; i < 30; i++) { const a = i / 30 * 6.283, r = .84 + j * .035, ca = Math.cos(a), sa = Math.sin(a), sq = v => Math.sign(v) * Math.abs(v) ** .7; m.add(ball, w[(i + j) % 2], sq(sa) * r, .5 + j * .145, .05 + sq(ca) * (1.68 + j * .03), .13, .085, .19, 0, a + 1.57); }
+    frame(m, k);
+    // 한 줄로 이어서 엮은 테두리와 그 사이를 지나는 세로 줄
+    const wicker = (i, j, d) => {
+      const a = i * Math.PI / 12, x = Math.sin(a), z = Math.cos(a);
+      return [x * ((.84 + j * .035) * (1 + .26 * z * z) + d), .5 + j * .145, .05 + z * ((1.68 + j * .03) * (1 + .26 * x * x) + d)];
+    };
+    for (let j = 0; j < 5; j++) {
+      const row = Array.from({ length: 48 }, (_, i) => wicker(i / 2, j, Math.cos(i * Math.PI / 2 + j * Math.PI) * .026));
+      m.add(tube(row, .088, 96, 7, true), j % 2 ? '#c8894b' : '#dfab68');
+    }
+    for (let i = 0; i < 24; i++) {
+      const rib = Array.from({ length: 5 }, (_, j) => wicker(i, j, (i + j) % 2 ? .065 : -.065));
+      m.add(tube(rib, .046, 12, 5), '#a96836');
+    }
     m.add(rbox(1.5, .5, .1, .04), '#8a5a2c', 0, .75, 1.55).add(rbox(1.2, .1, 1.0, .04), '#8a5a2c', 0, .95, 1.1);
     const yarn = (x, y, z, r, col, col2) => { m.add(ball, col, x, y, z, r); for (let i = 0; i < 7; i++) m.add(new T.TorusGeometry(r * .97, r * .075, 5, 22), i % 2 ? col : col2, x, y, z, 1, 1, 1, i * .9, i * 1.4); };
     yarn(-.36, 1.2, 1.12, .42, c.cart, c.trim); yarn(.42, 1.14, 1.2, .34, c.trim, c.cart); yarn(.02, 1.1, 1.56, .26, '#fff3e0', c.cart); yarn(-.5, 1.15, -1.35, .32, c.trim, c.cart); yarn(.5, 1.15, -1.35, .32, c.cart, c.trim);
@@ -86,7 +95,7 @@ const BODY = [
     g.add(warp(rbox(1.56, .74, 1.45, .36, 5), v => { const q = clamp((-v.z + .4) / 1.1, 0, 1); v.x *= 1 - q * .2; v.y *= 1 - q * .18; }), gold, 0, .84, -1.05);
     g.add(ring, '#ffe07a', 0, .66, 1.18, .78, .5, .35); p.add(rbox(1.1, .05, .1, .02), dark, 0, .6, 2.12).add(ball, dark, 0, .6, 2.14, .14, .14, .1);
     for (const s of side) {
-      g.add(warp(rbox(.44, .34, 1.7, .16, 4), v => { v.x += s * Math.cos(v.z * 1.6) * .1; }), gold, s * .88, .54, .02); for (const [x, y, z, R, w] of [[1.0, .42, 1.12, .53, .4], [1.06, .5, -1.1, .62, .5]]) g.add(warp(slab(w, .12, 2, .055, 14), v => { const a = v.z * .85, q = R + v.y; v.y = Math.cos(a) * q; v.z = Math.sin(a) * q; }), gold, s * x, y, z);
+      g.add(warp(rbox(.44, .34, 1.7, .16, 4), v => { v.x += s * Math.cos(v.z * 1.6) * .1; }), gold, s * .88, .54, .02); for (const [x, y, z, R, w] of [[1.0, .42, 1.12, .56, .4], [1.06, .5, -1.1, .65, .5]]) g.add(warp(slab(w, .12, 2, .055, 14), v => { const a = v.z * .85, q = R + v.y; v.y = Math.cos(a) * q; v.z = Math.sin(a) * q; }), gold, s * x, y, z);
       p.add(rbox(.06, .1, 1.5, .03), c.cart, s * 1.12, .62, .02).add(ball, c.cart, s * .3, 1.24, .52, .3, .17, .1, 0, 0, s * .35); k.add(tube([[s * .5, 1.0, -1.45], [s * .55, 1.4, -1.7]], .05, 6), cr);
     }
     p.add(ball, c.cart, 0, 1.22, .54, .12, .12, .12).add(warp(rbox(1.9, .1, .46, .04, 3), v => { v.y += v.x * v.x * .1; }), c.cart, 0, 1.42, -1.72, 1, 1, 1, -.2);
@@ -95,15 +104,38 @@ const BODY = [
 ];
 export function cartGeo(c, kind = 0) {
   const p = new Parts(), m = new Parts(), k = new Parts(), g = new Parts(); BODY[kind](c, p, m, k, g);
-  const y = [.74, .72, .62, .56, .66, .74][kind], z = [1.86, 1.78, 2.0, 2.0, 1.86, 2.02][kind];
-  const lights = new Parts(), tail = new Parts(); for (const s of side) { lights.add(ball, '#fff3c0', s * (kind === 1 ? .6 : .36), y, z - (kind === 3 ? .02 : 0), .13, .13, .09); tail.add(rbox(.24, .1, .06, .025), '#ff2a2a', s * .52, .62, kind === 1 ? -1.56 : -1.76); }
-  return { paint: p.geo(), matte: m.geo(), metal: k.geo(), gold: g.p.length ? g.geo() : null, lights: lights.geo(), tail: tail.geo() };
+  const [x, y, z] = [[.34, .695, 1.86], [.6, .72, 1.78], [.36, .62, 2.02], [.36, .62, 1.98], [.36, .66, 1.8], [.36, .74, 2.02]][kind];
+  const lights = new Parts(), tail = new Parts(), plateY = kind === 3 ? .54 : .66;
+  // 번호판과 뒷등이 보호대에 붙도록 한다. 로켓은 분사구 아래에 단다.
+  m.add(rbox(1.46, .21, .34, .075, 1), dark, 0, plateY - .035, -1.765)
+   .add(rbox(.72, .38, .15, .065, 2), dark, 0, plateY, -1.89);
+  for (const s of side) {
+    k.add(cyl, cr, s * x, y, z - .075, .15, .2, .15, Math.PI / 2);
+    lights.add(lowball, '#fff3c0', s * x, y, z + .015, .128, .128, .07);
+    tail.add(rbox(.265, .115, .065, .032, 2), '#ff2a2a', s * .535, plateY - .035, -1.941);
+  }
+  return { paint: p.geo(), matte: m.geo(), metal: k.geo(), gold: g.p.length ? g.geo() : null, lights: lights.geo(), tail: tail.geo(), plateY };
 }
 export function wheelGeo(c, R, W) {
-  const pr = [[.62, -W / 2], [.9, -W / 2], [.98, -W * .38], [1, -W * .2], [1, W * .2], [.98, W * .38], [.9, W / 2], [.62, W / 2]].map(([r, y]) => new T.Vector2(r * R, y));
-  const tyre = new Parts().add(new T.LatheGeometry(pr, 24), '#26232b', 0, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2);
-  for (let i = 0; i < 15; i++) for (const s of [-1, 1]) { const a = (i + (s > 0 ? .5 : 0)) / 15 * 6.283; tyre.add(new T.BoxGeometry(W * .36, .05, .1), '#34303b', s * W * .2, Math.cos(a) * R, Math.sin(a) * R, 1, 1, 1, a, s * .35); }
-  const rim = new Parts(); for (const s of [-1, 1]) { rim.add(ring, '#e6e9ef', s * W * .47, 0, 0, R * .58, R * .58, .16, 0, Math.PI / 2).add(cyl, c.cart, s * W * .44, 0, 0, R * .2, .08, R * .2, 0, 0, Math.PI / 2); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; rim.add(new T.BoxGeometry(.05, R * .5, .1), '#e6e9ef', s * W * .42, Math.cos(a) * R * .34, Math.sin(a) * R * .34, 1, 1, 1, a); } }
-  rim.add(cyl, '#4a4653', 0, 0, 0, R * .56, W * .7, R * .56, 0, 0, Math.PI / 2);
+  // 무늬 끝까지가 바퀴 반지름이다
+  const pr = [[.62, -.5], [.85, -.5], [.93, -.41], [.95, -.28], [.95, .28], [.93, .41], [.85, .5], [.62, .5]].map(([r, y]) => new T.Vector2(r * R, y * W));
+  const tyre = new Parts().add(new T.LatheGeometry(pr, 24), '#292735', 0, 0, 0, 1, 1, 1, 0, 0, Math.PI / 2);
+  const block = new T.BoxGeometry(W * .4, .032, R * .2), spoke = new T.BoxGeometry(.052, R * .45, R * .18);
+  const rim = new Parts(), stripe = new T.RingGeometry(R * .72, R * .79, 24), cap = new T.CylinderGeometry(1, 1, 1, 8);
+  for (const s of side) {
+    for (let i = 0; i < 16; i++) {
+      const a = i * Math.PI / 8, r = R - .022;
+      tyre.add(block, '#403d49', s * W * .22, Math.cos(a) * r, Math.sin(a) * r, 1, 1, 1, a, s * .27);
+    }
+    tyre.add(stripe, c.trim, s * (W * .5 + .002), 0, 0, 1, 1, 1, 0, s * Math.PI / 2);
+    rim.add(ring, cr, s * W * .47, 0, 0, R * .56, R * .56, .16, 0, Math.PI / 2)
+       .add(cyl, c.cart, s * W * .46, 0, 0, R * .215, .08, R * .215, 0, 0, Math.PI / 2)
+       .add(cap, cr, s * W * .46 + s * .04, 0, 0, R * .098, .025, R * .098, 0, 0, Math.PI / 2);
+    for (let i = 0; i < 5; i++) {
+      const a = i * Math.PI * .4;
+      rim.add(spoke, cr, s * W * .43, Math.cos(a) * R * .35, Math.sin(a) * R * .35, 1, 1, 1, a);
+    }
+  }
+  rim.add(cyl, '#4a4653', 0, 0, 0, R * .625, W * .7, R * .625, 0, 0, Math.PI / 2);
   return [tyre.geo(), rim.geo()];
 }

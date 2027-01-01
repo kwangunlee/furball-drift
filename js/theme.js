@@ -21,7 +21,7 @@ export const THEME = {
     sky: { hz: [.13, .2, .45], zn: [.012, .02, .11], hot: [.32, .2, .55], cd: [.05, .07, .18], cl: [.2, .25, .45], rim: [.2, .24, .4], glow: [.45, .55, 1], disc: [2.6, 2.7, 2.9], gd: [.05, .09, .12], star: 1, size: .9972 },
     sea: { a: [.07, .36, .5], b: [.008, .035, .14], far: [.13, .2, .44] }, grass: [.72, .95, 1.1], sand: 0, road: '#ffe6d2', hills: 1, leaf: [168, 40, 30], leaf2: [292, 62, 60], knit: ['#3a3f9e', '#ffe08a', '#8f9bff'], ramp: '#7a4fd6',
     kerb: ['#e9e4ff', '#7a4fd6'], lane: ['#fff6e2', '#ffd25e'], rock: ['#5a5a7a', '#6d6a8c', '#4a4a68'], post: '#4a3b63', yarn: ['#ff5f8a', '#ffc93c', '#3fd0e0', '#a884ff'],
-    grade: { con: 1.08, sat: 1.12, lo: [.94, .97, 1.12], hi: [1.06, 1, .98], vig: .42, bloom: .85, cut: .9, shaft: 0 },
+    grade: { con: 1.08, sat: 1.12, lo: [.94, .97, 1.12], hi: [1.06, 1, .98], vig: .36, bloom: .68, cut: 1.02, shaft: 0 },
     air: { c: ['#ffd27a', '#ffb0d0', '#a8f0ff'], size: .1, wind: [.6, .5, .4], glow: 1 },
   },
   city: {
@@ -29,7 +29,7 @@ export const THEME = {
     sky: { hz: [.5, .2, .55], zn: [.03, .03, .16], hot: [1, .32, .5], cd: [.12, .06, .22], cl: [.42, .2, .5], rim: [.3, .1, .3], glow: [.7, .4, 1], disc: [2.4, 2.4, 2.9], gd: [.07, .05, .14], star: 1, size: .9984 },
     sea: { a: [.12, .2, .42], b: [.02, .03, .14], far: [.3, .15, .42] }, grass: [1, 1, 1], land: 'pave', sand: 0, road: '#ffffff', wet: 1, hills: .04, leaf: [150, 42, 26], leaf2: [318, 70, 58], knit: ['#3b2f6b', '#6fe0ff', '#ff6fd8'], ramp: '#3f5bff',
     kerb: ['#e9f7ff', '#ff3f9a'], lane: ['#8ff0ff', '#ffe27a'], rock: ['#4a4668', '#5a5478', '#3a3658'], post: '#2f2a4c', yarn: ['#ff4f9a', '#35d6ff', '#ffd94a', '#9a6bff'],
-    grade: { con: 1.12, sat: 1.26, lo: [.92, .92, 1.22], hi: [1.05, .98, 1.04], vig: .45, bloom: 1, cut: .85, shaft: 0 },
+    grade: { con: 1.09, sat: 1.15, lo: [.96, .95, 1.14], hi: [1.04, .99, 1.03], vig: .35, bloom: .72, cut: 1.04, shaft: 0 },
     air: { c: ['#a8e8ff', '#ff9fe0', '#ffe9a8'], size: .07, wind: [1, -.4, 1], glow: 1 },
   },
   snow: {

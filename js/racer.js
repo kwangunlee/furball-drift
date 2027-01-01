@@ -6,7 +6,7 @@ import { knitTex, signTex } from './tex.js';
 import { wrap } from './track.js';
 import { OUCH } from './sim.js';
 import { CHARS } from './cast.js';
-import { eyeGeo, friendGeo } from './friends.js';
+import { eyeGeo, eyeSeat, friendGeo } from './friends.js';
 import { wearGeo, seat } from './dress.js';
 import { cleanLook, COLORS } from './wear.js';
 import { magnetGeo, rodGeo, canGeo, coilGeo, cloudGeo, zGeo, wrapGeo } from './props.js';
@@ -23,6 +23,24 @@ export function tinted(ci, look) {
   if (p) { c.cart = p; c.ink = look.paint === 10 ? '#7a5a46' : shade(p, .8); } return c;
 }
 const cache = new Map(), once = (k, f) => cache.get(k) || (cache.set(k, f()), cache.get(k));
+
+// 머리 뒤까지 이어지는 줄무늬. 털 색을 바꿔도 같은 위치에 그린다.
+function headCoat(head, c) {
+  const geo = head.geo();
+  if (c.id !== 'cat' && c.id !== 'squirrel') return geo;
+  const { position, color } = geo.attributes, dark = new T.Color(c.dark), light = new T.Color(c.belly), tone = new T.Color();
+  for (let i = 0; i < position.count; i++) {
+    const x = Math.abs(position.getX(i)), y = position.getY(i), z = position.getZ(i);
+    if (z > .05 || y < .45) continue;
+    const middle = x < .113, end = middle ? .46 : .6;
+    const width = clamp((y - end) * 2.7, 0, 1) * (middle ? .09 : .078);
+    const d = middle ? x : Math.abs(x - (.21 - z * .085));
+    const a = clamp((width - d) * 19, 0, 1);
+    tone.fromBufferAttribute(color, i).lerp(middle && c.id === 'squirrel' ? light : dark, a);
+    color.setXYZ(i, tone.r, tone.g, tone.b);
+  }
+  return geo;
+}
 
 function animalGeo(c) {
   if (c.id in { princess: 1, boy: 1, girl: 1, otter: 1, frog: 1, penguin: 1, dino: 1, unicorn: 1 }) return friendGeo(c);
@@ -56,38 +74,39 @@ function animalGeo(c) {
   if (c.ears === 'side') ear.add(ball, c.belly, 0, -.02, 0, .27, .1, .15).add(ball, '#eb9f96', .03, 0, .07, .17, .06, .1);
   const n = c.tail === 'puff' ? 1 : c.tail === 'big' ? 4 : 5;
   const tail = Array.from({ length: n }, (_, i) => { const last = i === n - 1, col = c.rings ? (i % 2 ? c.dark : c.fur) : c.tail === 'big' ? (i > 2 ? (c.id === 'fox' ? c.belly : c.dark) : c.fur) : last && c.id === 'cat' ? c.belly : c.fur, r = c.tail === 'puff' ? .25 : c.tail === 'big' ? [.2, .32, .36, .27][i] : .125; return new Blob(4).add(ball, col, 0, .1, 0, r, r + (n > 1 ? .08 : 0), r).geo(); });
-  return { torso: torso.geo(), head: head.geo(), face: face.geo(), eye: eyeGeo(c).geo(), arm: arm.geo(), ear: ear.geo(), tail, extra: [], slick: {} };
+  return { torso: torso.geo(), head: headCoat(head, c), face: face.geo(), eye: eyeGeo(c).geo(), arm: arm.geo(), ear: ear.geo(), tail, extra: [], slick: {} };
 }
 const lightMat = new T.MeshStandardMaterial({ color: '#fff3c0', emissive: '#ffe9a0', emissiveIntensity: .9, roughness: .1 }), tailMat = new T.MeshStandardMaterial({ color: '#ff3b30', emissive: '#ff1a10', emissiveIntensity: .8, roughness: .2 });
 const GLOW = ['#000000', '#1fb6ff', '#ff8a00', '#ff2f92'].map(c => new T.Color(c)), EARX = { point: [.42, .9], tuft: [.4, .9], round: [.48, .88], long: [.24, .92], flop: [.66, .68], side: [.6, .52], lock: [.62, .5], nub: [.65, .42], pig: [.68, .78], small: [.58, .76], fin: [.44, .9], pony: [.36, .92] };
 const HANG = { lock: 1, pig: 1 }, SLIME = std({ roughness: .3, envMapIntensity: 1.1 });
 const star = once('star', () => { const g = new Parts(); for (let i = 0; i < 5; i++) { const a = i / 5 * 6.283; g.add(cone, '#ffd94a', Math.sin(a) * .1, Math.cos(a) * .1, 0, .075, .2, .05, 0, 0, -a); } return g.add(ball, '#ffd94a', 0, 0, 0, .09, .09, .05).geo(); });
 
-const UP = new T.Vector3(0, 1, 0), V3 = new T.Vector3();
+const UP = new T.Vector3(0, 1, 0), V3 = new T.Vector3(), invTorso = new T.Quaternion();
 export class Racer extends T.Group {
   constructor(ci, kind = 0, look = cleanLook()) {
     super(); const c = this.c = tinted(ci, look), id = c.key; this.a = {}; this.trickKind = ci % 4; this.blink = Math.random() * 3; this.t = ci * 1.7;
     const cg = once('cart' + id + kind, () => cartGeo(c, kind)), ag = once('ani' + id, () => animalGeo(c));
     this.flip = group(this, 0, .9, 0); this.chassis = group(this.flip, 0, -.9, 0); // 묘기는 무게중심을 축으로 돈다
     solid(this.chassis, cg.paint, MAT.paint); solid(this.chassis, cg.matte, MAT.matte); solid(this.chassis, cg.metal, MAT.metal); if (cg.gold) solid(this.chassis, cg.gold, MAT.gold); solid(this.chassis, cg.lights, lightMat); solid(this.chassis, cg.tail, tailMat);
-    this.sw = group(this.chassis, 0, 1.2, .3); this.sw.rotation.x = -.62; this.swi = group(this.sw); solid(this.swi, once('sw', () => new Parts().add(ring, '#2b2733', 0, 0, 0, .27, .27, .19).add(rbox(.5, .06, .04, .018, 1), '#c9ccd6').add(rbox(.06, .27, .04, .018, 1), '#c9ccd6', 0, -.13).add(ball, c.trim, 0, 0, .02, .07, .07, .04).geo()), MAT.matte);
+    this.sw = group(this.chassis, 0, 1.235, .245); this.sw.rotation.x = .62; this.swi = group(this.sw); solid(this.swi, once('sw' + c.trim, () => new Parts().add(ring, '#2b2733', 0, 0, 0, .27, .27, .19).add(rbox(.5, .06, .04, .018, 1), '#c9ccd6').add(rbox(.06, .27, .04, .018, 1), '#c9ccd6', 0, -.13).add(lowball, c.trim, 0, 0, -.025, .075, .075, .04).geo()), MAT.matte);
+    this.glowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, blending: T.AdditiveBlending, depthWrite: false });
     this.wheels = [[-1, 1.12, .42, .4], [1, 1.12, .42, .4], [-1.06, -1.1, .5, .52], [1.06, -1.1, .5, .52]].map(([x, z, R, W], i) => {
       const [ty, ri] = once('w' + id + (i > 1), () => wheelGeo(c, R, W)), w = group(this.flip, x, R - .9, z); w.spin = group(w); solid(w.spin, ty, MAT.rough); solid(w.spin, ri, MAT.metal);
-      w.glowMat = new T.MeshBasicMaterial({ color: 0, transparent: true, blending: T.AdditiveBlending, depthWrite: false }); if (i > 1) { const g = new T.Mesh(once('glow', () => new T.TorusGeometry(.36, .055, 8, 28)), w.glowMat); g.rotation.y = Math.PI / 2; g.position.x = Math.sign(x) * .27; w.spin.add(g); }
+      if (i > 1) { const g = w.glow = new T.Mesh(once('glow', () => new T.TorusGeometry(.36, .055, 8, 28)), this.glowMat); g.visible = false; g.rotation.y = Math.PI / 2; g.position.x = Math.sign(x) * .27; w.spin.add(g); }
       return Object.assign(w, { base: R - .9, R, front: i < 2, side: Math.sign(x) });
     });
     // 운전자
     this.rider = group(this.chassis, 0, .8, -.36); this.furs = []; const fur = (p, g, l, d) => { const f = furry(g, l, d); p.add(f); this.furs.push(f); return f; };
     this.torso = group(this.rider); const skin = c.id === 'frog' ? SLIME : MAT.matte, hide = (p, g, key, l, d) => ag.slick[key] ? solid(p, g, skin) : fur(p, g, l, d);
     hide(this.torso, ag.torso, 'torso', .07, 30); if (ag.belt) solid(this.torso, ag.belt, MAT.gold); if (ag.spine) solid(this.torso, ag.spine, MAT.matte); this.neck = group(this.torso, 0, .82, .02); this.head = group(this.neck); hide(this.head, ag.head, 'head', c.wool ? .1 : .075, c.wool ? 17 : 28); if (ag.hair) fur(this.head, ag.hair, .055, 34); this.gear = group(this.head); if (ag.wool) fur(this.gear, ag.wool, .05, 24); for (const [g, m] of ag.extra) solid(c.id === 'unicorn' ? this.head : this.gear, g, MAT[m]); if (ag.spikes) this.spikes = fur(this.head, ag.spikes, .055, 34);
-    solid(this.head, ag.face, MAT.glossy).scale.set(c.hair ? 1 : 1.05, 1, c.hair ? 1 : c.wool ? 1.02 : 1.075); this.eyes = group(this.head, 0, c.id === 'frog' ? .86 : .5, 0); this.eyes.add(new T.Mesh(ag.eye, MAT.glossy)); this.eyes.position.z = c.hair || c.id === 'frog' ? 0 : c.patch ? .05 : .03;
+    solid(this.head, ag.face, MAT.glossy).scale.set(c.hair ? 1 : 1.05, 1, c.hair ? 1 : c.wool ? 1.02 : 1.075); this.eyes = group(this.head, 0, eyeSeat(c)[1], 0); this.eyes.add(new T.Mesh(ag.eye, MAT.glossy));
     this.ears = (ag.ear ? [-1, 1] : []).map(s => { const [x, y] = EARX[c.ears], e = group(this.head, s * x, y, -.03); e.s = s; e.rest = c.ears === 'side' ? s * -.25 : c.ears === 'flop' ? s * .22 : c.ears === 'pig' ? s * .3 : HANG[c.ears] ? 0 : s * -.22; if (s < 0) e.scale.x = -1; hide(e, ag.ear, 'ear', .05, 30); return e; });
-    this.fur = fur; this.arms = [-1, 1].map(s => { const a = group(this.torso, s * .44, .56, .1); hide(a, ag.arm, 'arm', .05, 30); a.s = s; return a; });
+    this.fur = fur; this.arms = [-1, 1].map(s => { const a = group(this.torso, s * .43, .505, .16); hide(a, ag.arm, 'arm', .05, 30); a.s = s; return a; });
     const long = c.tail === 'hair'; let p = long ? group(this.head, 0, .42, -.5) : group(this.torso, 0, c.tail === 'puff' ? .2 : .1, -.42); this.tail = ag.tail.map((g, i) => { if (i) p = group(p, 0, long ? -.36 : c.tail === 'big' ? .33 : c.tail === 'thick' ? .26 : .21, 0); if (ag.spike) solid(p, ag.spike[i], MAT.matte); fur(p, g, c.tail === 'big' ? .13 : .07, c.tail === 'big' ? 20 : 28); return p; });
     // 바람에 날리는 목도리
     const sg = new T.PlaneGeometry(.26, 1, 1, 8); this.scarf = new T.Mesh(sg, once('scarf' + id, () => new T.MeshStandardMaterial({ map: knitTex(c.cart, c.trim), side: T.DoubleSide, roughness: 1 }))); this.scarf.castShadow = true; this.scarf.frustumCulled = false; this.scarf.position.set(.2, .72, -.34); this.scarfMat = this.scarf.material; this.torso.add(this.scarf);
-    solid(this.torso, once('coll' + id, () => new Parts().add(new T.TorusGeometry(.35, .115, 10, 28), c.cart, 0, .79, 0, 1, .92, 1, Math.PI / 2).geo()), MAT.rough);
-    this.plate = new T.Mesh(once('pg', () => new T.PlaneGeometry(.62, .3)), MAT.matte); this.plate.position.set(0, .7, -1.93); this.plate.rotation.y = Math.PI; this.chassis.add(this.plate);
+    this.collar = solid(this.torso, once('coll' + id, () => new Parts().add(new T.TorusGeometry(.35, .115, 10, 28), c.cart, 0, .79, 0, 1, .92, 1, Math.PI / 2).geo()), MAT.rough);
+    this.plate = new T.Mesh(once('pg', () => new T.PlaneGeometry(.62, .3)), MAT.matte); this.plate.position.set(0, cg.plateY, -1.97); this.plate.rotation.y = Math.PI; this.chassis.add(this.plate);
     // 상태 표시: 방패, 털폭풍, 어지러움
     this.bubble = new T.Mesh(once('bub', () => new T.SphereGeometry(2.3, 32, 20)), once('bubm', () => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, uniforms: { t: { value: 0 } }, vertexShader: 'varying vec3 n,v,p;void main(){vec4 q=modelViewMatrix*vec4(position,1.);n=normalMatrix*normal;v=-q.xyz;p=position;gl_Position=projectionMatrix*q;}', fragmentShader: 'uniform float t;varying vec3 n,v,p;void main(){float f=pow(1.-abs(dot(normalize(n),normalize(v))),2.4);float w=.5+.5*sin(p.y*5.-t*6.);gl_FragColor=vec4(mix(vec3(1.,.68,.12),vec3(1.,.95,.6),f),f*.95+.05*w);}' }))); this.bubble.position.y = 1.2; this.add(this.bubble);
     this.fluff = group(this, 0, 1.95, 0); this.fluff.visible = false; this.fluffy = () => { this.fluffy = null; fur(this.fluff, once('fluff' + id, () => { const f = new Parts().add(ball, c.fur, 0, 0, 0, 1.6); for (let i = 0; i < 40; i++) { const y = 1 - 2 * (i + .5) / 40, r = Math.sqrt(1 - y * y), a = i * 2.4; f.add(lowball, i % 3 ? c.fur : c.belly, Math.cos(a) * r * 1.35, y * 1.35, Math.sin(a) * r * 1.35, .52); } return f.geo(); }), .42, 7).lod(this.lodN); }; // 털폭풍을 처음 쓸 때 만든다
@@ -103,16 +122,17 @@ export class Racer extends T.Group {
   want(k, on) { let g = this.item[k]; if (on && !g) g = this.item[k] = this.make[k](); if (g) g.visible = !!on; return on ? g : null; }
   // 모자, 안경, 등에 메는 것과 번호판 이름. 색이 같으면 카트를 다시 만들지 않고 이것만 바꾼다
   dress(look, name) {
-    const c = this.c, put = (slot, parent, f) => { const id = look[slot], w = this.wear[slot]; if ((w?.id || '') === id) return; if (w) w.g.removeFromParent(); this.wear[slot] = null; if (id) { const a = once(['w', slot, id, slot === 'back' ? '' : c.id].join('-'), () => wearGeo(slot, id, c)), g = group(parent); this.wear[slot] = { id, g }; f(g, a, id); if (slot === 'back' && id !== 'balloon') g.position.z -= { hair: .32, big: .16 }[c.tail] || 0; this.det = -1; } };
+    const c = this.c, put = (slot, parent, f) => { const id = look[slot], w = this.wear[slot]; if ((w?.id || '') === id) return; if (w) w.g.removeFromParent(); this.wear[slot] = null; if (id) { const a = once(['w', slot, id, slot === 'back' ? '' : c.id].join('-'), () => wearGeo(slot, id, c)), g = group(parent); this.wear[slot] = { id, g }; f(g, a, id); if (slot === 'back' && ['wings', 'fairy', 'key'].includes(id)) g.position.z -= { hair: .32, big: .16 }[c.tail] || 0; this.det = -1; } };
     const mesh = (g, a) => a.parts.forEach(([geo, m]) => solid(g, geo, MAT[m]));
     put('hat', this.head, (g, a) => { const [y, z, k] = seat(c); g.position.set(0, y, z); g.scale.setScalar(k); mesh(g, a); }); this.gear.visible = !look.hat; if (this.spikes) this.spikes.visible = !look.hat || look.hat === 'flower' || look.hat === 'phones' || look.hat === 'sprout';
     put('face', this.head, (g, a) => { g.position.set(...a.eye); if (!c.hair) g.scale.setScalar(1.03); mesh(g, a); });
     put('back', this.torso, (g, a, id) => {
       const w = this.wear.back; if (id === 'wings' || id === 'fairy') { g.position.set(0, .92, -.66); const k = id === 'fairy' ? 1.55 : 1.6; w.flap = [-1, 1].map(s => { const f = group(g, s * .08); mesh(f, a); f.scale.set(s * k, k, k); return f; }); }
-      else if (id === 'balloon') { g.removeFromParent(); this.chassis.add(g); g.position.set(.78, 1.05, -1.2); w.string = solid(g, once('string', () => new Parts().add(cyl, '#fff6ea', 0, .5, 0, .018, 1, .018).geo()), MAT.matte); w.ball = group(g); mesh(w.ball, a); }
+      else if (id === 'balloon') { g.removeFromParent(); this.chassis.add(g); g.position.set(.62, .85, -1.3); w.string = solid(g, once('string', () => new Parts().add(cyl, '#fff6ea', 0, .5, 0, .018, 1, .018).geo()), MAT.matte); w.ball = group(g); mesh(w.ball, a); }
       else if (id === 'muffler' || id === 'bellneck') { g.position.set(0, .79, 0); mesh(g, a); } else if (id === 'sack') { if (c.tail === 'big') { g.position.set(0, .38, -.12); g.scale.setScalar(1.12); } mesh(g, a); } else if (id === 'key') { g.position.set(0, .82, -.52); g.scale.setScalar(1.55); w.turn = group(g); mesh(w.turn, a); } else { if (id === 'pack') { g.position.set(0, .1, -.06); g.scale.setScalar(1.2); } mesh(g, a); }
     });
-    this.cape = look.back === 'cape'; this.scarf.material = this.cape ? once('cape', () => new T.MeshStandardMaterial({ map: knitTex('#d8344f', '#ffd25e'), side: T.DoubleSide, roughness: .9 })) : this.scarfMat; this.scarf.position.set(this.cape ? 0 : .2, this.cape ? .84 : .72, this.cape ? -.62 : -.34);
+    this.collar.visible = this.scarf.visible = look.back !== 'muffler' && look.back !== 'bellneck';
+    this.cape = look.back === 'cape'; this.scarf.material = this.cape ? once('cape', () => new T.MeshStandardMaterial({ map: knitTex('#d8344f', '#ffd25e'), side: T.DoubleSide, roughness: .9 })) : this.scarfMat; this.scarf.position.set(this.cape ? 0 : .2, this.cape ? .86 : .72, this.cape ? -.32 : -.34);
     name ||= c.name; if (this.name_ !== name) { this.name_ = name; const k = 'pl' + c.key + name; if (cache.size > 900) for (const q of cache.keys()) if (q.startsWith('pl')) { cache.delete(q); break; } this.plate.material = once(k, () => new T.MeshStandardMaterial({ map: signTex(name, '#fff6e2', c.ink || c.cart, 256, 128), roughness: .4 })); }
   }
   // 멀어지면 그림자와 자잘한 부품을 뺀다
@@ -135,9 +155,15 @@ export class Racer extends T.Group {
     spring(a, 'roll', (k.drift ? k.drift * -.17 : k.steer * -.09 * v01), dt, 110, 10); spring(a, 'sus', 0, dt, 260, 15); spring(a, 'sq', 0, dt, 240, 13);
     spring(a, 'yaw', k.drift * -(.33 + lv * .04), dt, 90, 15);
     const shake = Math.sin(t * 47) * .011 * (1 + rev * 1.5 + (boosting ? 1.6 : 0)) + (Math.abs(k.lat) > 10.2 && !air ? Math.sin(t * 31) * .05 * v01 : 0), sq = clamp(a.sq, -.28, .28);
-    this.chassis.scale.set(1 - sq * .5, 1 + sq, 1 - sq * .4); this.chassis.position.y = -.9 + clamp(a.sus, -.16, .16) + shake; this.chassis.rotation.set(a.pitch, 0, a.roll);
-    // 드리프트할 때 안쪽 바퀴가 살짝 들린다
-    this.flip.rotation.set(0, a.yaw, k.drift ? k.drift * .075 : 0); this.flip.position.set(0, .9 + (k.drift ? .05 : 0), 0);
+    const lift = clamp((k.alt || 0) * 1.8, 0, 1), pitch = Math.tanh(a.pitch * 4) * .058;
+    const travel = clamp(a.sus * .34 + shake * .6, -.045, .043);
+    this.chassis.scale.set(1 - sq * .2, 1 + sq * .45, 1 - sq * .12);
+    this.chassis.position.y = -.9 + travel - sq * .35;
+    this.chassis.rotation.set(pitch * (1 - lift), 0, a.roll * .22);
+    // 드리프트할 때 바깥 바퀴를 축으로 안쪽을 살짝 든다. 점프는 바퀴와 차체가 함께 돈다.
+    const bank = spring(a, 'bank', -k.drift * .046, dt, 150, 20);
+    this.flip.rotation.set(lift * clamp(a.pitch, -.32, .32), a.yaw, bank, 'YXZ');
+    this.flip.position.set(0, .9 + Math.abs(Math.sin(bank)) * 1.26, 0);
     if (air && k.trick) { a.trk = Math.min(1, (a.trk || 0) + dt * 2.1); const e = a.trk * a.trk * (3 - 2 * a.trk) * 6.283; if (this.trickKind === 0) this.flip.rotation.y += e; if (this.trickKind === 1) this.flip.rotation.z += e; if (this.trickKind === 2) this.flip.rotation.x -= e; if (this.trickKind === 3) { this.flip.rotation.y += e; this.flip.rotation.z += Math.sin(e) * .5; } } else a.trk = 0;
     this.flip.scale.set(1, 1, 1); const ow = k.spin > 0 ? k.ow : '', F = this.flip;
     if (ow) { // 맞은 종류마다 다르게 반응한다
@@ -156,22 +182,63 @@ export class Racer extends T.Group {
     it('rod', k.pull > 0, g => { g.rotation.set(.12 + Math.sin(t * 21) * .035, 0, 0); });
     a.coil = Math.max(0, (a.coil || 0) - dt); it('coil', a.coil > 0 && k.alt > .05, g => { const h = Math.min(k.alt + .3, 2.6) * Math.min(1, a.coil * 5); g.scale.set(1, h, 1); g.position.y = .25 - h; });
     const doze = k.nap > (k.woke || 0) && !ow; it('zz', doze, g => { g.children[0].position.y = Math.sin(t * 3) * .06; for (let i = 1; i < 4; i++) { const u = (t * .7 + i / 3) % 1, m = g.children[i]; m.position.set(.35 + u * .8, .3 + u * 1.1, Math.sin(u * 5) * .15); m.rotation.set(0, Math.PI, Math.sin(t * 3 + i) * .2); m.scale.setScalar(.35 + u * .85); } });
-    for (const w of this.wheels) { w.rotation.y = w.front ? clamp(-k.steer * .42 - a.yaw * .55, -.7, .7) : 0; w.spin.rotation.x += (k.v / w.R + (rev && !w.front ? 14 : 0)) * dt; w.position.y = w.base - (air ? .13 : 0) + (k.drift && w.side === -k.drift ? 0 : Math.sin(t * 38 + w.position.x * 9) * .012 * v01); if (!w.front) w.glowMat.color.copy(GLOW[lv]).multiplyScalar(lv ? 1.1 + Math.sin(t * 30) * .4 : 0); }
+    const turn = clamp(-k.steer * .42 - a.yaw * .55, -.7, .7);
+    if (lv) this.glowMat.color.copy(GLOW[lv]).multiplyScalar(1.1 + Math.sin(t * 30) * .4);
+    for (const w of this.wheels) {
+      w.rotation.y = w.front ? turn : 0;
+      w.spin.rotation.x += (k.v / w.R + (rev && !w.front ? 14 : 0)) * dt;
+      w.position.y = w.base - lift * .09;
+      if (w.glow) w.glow.visible = lv > 0;
+    }
     // 운전자
     const steer = k.steer, hit = k.spin > 0, win = env.end && k.rank <= 3, sad = env.end && k.rank > 5, cheer = win || (air && k.trick && this.trickKind !== 1);
-    this.swi.rotation.z = steer * -1.15; spring(a, 'lean', steer * -.24 - k.drift * .14 + (hit ? Math.sin(t * 22) * .3 : 0), dt, 70, 9); spring(a, 'bow', boosting ? -.22 : clamp(a.acc * -.009, -.15, .2) + (sad ? .3 : doze ? .34 + Math.sin(t * 3.4) * .1 : .04), dt, 70, 9);
+    this.swi.rotation.z = -turn * 1.5; spring(a, 'lean', steer * .17 + k.drift * .11 + (hit ? Math.sin(t * 22) * .3 : 0), dt, 70, 9); spring(a, 'bow', boosting ? -.22 : clamp(a.acc * -.009, -.15, .2) + (sad ? .3 : doze ? .34 + Math.sin(t * 3.4) * .1 : .04), dt, 70, 9);
     const bob = win ? Math.abs(Math.sin(t * 7)) * .24 : rev ? Math.abs(Math.sin(t * 5)) * .05 : Math.sin(t * 9) * .012 * (1 + v01);
-    this.torso.rotation.set(a.bow, 0, a.lean); this.torso.position.y = bob + clamp(a.sus, -.1, .1) + (air ? .1 : 0); const br = Math.sin(t * 3) * .014 - sq * .4; this.torso.scale.set(1 - br, 1 + br, 1 - br);
+    this.torso.rotation.set(a.bow, 0, a.lean); this.torso.position.y = bob + clamp(a.sus, -.1, .1) + lift * .1; const br = Math.sin(t * 3) * .014 - sq * .4; this.torso.scale.set(1 - br, 1 + br, 1 - br);
     let look = -steer * .5 - k.drift * .3 - a.yaw * .45; if (env.near && !k.drift && Math.sin(t * .9) > .2) look = clamp(env.near, -1.1, 1.1); if (env.look != null) look = env.look; if (rev) look = Math.sin(t * 1.6) * .6; if (win && env.look == null) look = Math.sin(t * 3) * .4;
     spring(a, 'hy', look, dt, 80, 12); spring(a, 'hz', a.lean * -.65 + (win ? Math.sin(t * 7) * .16 : 0), dt, 60, 7); spring(a, 'hx', -a.bow * .8 + (air ? -.18 : 0) + (sad ? .32 : doze ? .55 + Math.sin(t * 3.4) * .16 : 0) + (hit ? Math.sin(t * 25) * .2 : 0) + (env.say ? Math.sin(t * 13) * .16 : 0), dt, 80, 8); this.head.rotation.set(a.hx, a.hy, a.hz); this.head.scale.set(1 + br, 1 - br, 1 + br);
-    this.arms.forEach(s => { const i = s.s; let x = -.12 - steer * i * .34, y = -i * .52, z = 0; if (cheer) { x = -1.9 + Math.sin(t * 14 + i) * .25; y = i * .35; } else if (a.toss > 0 && i > 0) { x = -2.4 + (1 - a.toss / .45) * 3; y = 0; } else if (lv === 3 && i === k.drift) { x = -1.7 + Math.sin(t * 16) * .15; y = i * .3; } else if (env.say && i > 0) { x = -1.05 + Math.sin(t * 5.3) * .4; y = i * (.15 + Math.sin(t * 3.7) * .25); } else if (hit) { x = -1.3 + Math.sin(t * 24 + i * 2) * .5; y = i * .7; } const e = Math.min(1, dt * 14); s.rotation.x += (x - s.rotation.x) * e; s.rotation.y += (y - s.rotation.y) * e; s.rotation.z = z; });
+    // 손으로 잡는 핸들 위 두 점을 몸통 기준으로 옮긴다. 손을 흔들 때만 핸들을 놓는다.
+    invTorso.copy(this.torso.quaternion).invert();
+    for (const arm of this.arms) {
+      const i = arm.s;
+      let x, y, reach = 1;
+      if (cheer) { x = -1.9 + Math.sin(t * 14 + i) * .25; y = i * .35; }
+      else if (a.toss > 0 && i > 0) { x = -2.4 + (1 - a.toss / .45) * 3; y = 0; }
+      else if (lv === 3 && i === k.drift) { x = -1.7 + Math.sin(t * 16) * .15; y = i * .3; }
+      else if (env.say && i > 0) { x = -1.05 + Math.sin(t * 5.3) * .4; y = i * (.15 + Math.sin(t * 3.7) * .25); }
+      else if (hit) { x = -1.3 + Math.sin(t * 24 + i * 2) * .5; y = i * .7; }
+      else {
+        const grip = V3.set(i * .27, 0, 0).applyQuaternion(this.swi.quaternion).applyQuaternion(this.sw.quaternion).add(this.sw.position);
+        grip.sub(this.rider.position).sub(this.torso.position).applyQuaternion(invTorso).divide(this.torso.scale).sub(arm.position);
+        x = Math.atan2(-grip.y, grip.z);
+        y = Math.atan2(grip.x, Math.hypot(grip.y, grip.z));
+        reach = clamp(grip.length() / .49, .75, 1.38);
+      }
+      const e = Math.min(1, dt * 24);
+      arm.rotation.set(arm.rotation.x + (x - arm.rotation.x) * e, arm.rotation.y + (y - arm.rotation.y) * e, 0);
+      arm.scale.z += (reach - arm.scale.z) * e;
+    }
     // 귀와 꼬리는 한 박자 늦게 따라온다
     const wind = v01 * .28 + (boosting ? .28 : 0), long = c.ears === 'long' ? 1.6 : c.ears === 'flop' ? 1.3 : c.ears === 'pig' ? 1.7 : c.ears === 'lock' ? 1.1 : c.ears === 'nub' ? 0 : .7, hang = HANG[c.ears] ? -1 : 1; spring(a, 'ex', -wind * long + clamp(a.acc * -.012, -.4, .4) + (air ? k.vy * -.03 : 0) + a.sqV * .02, dt, 95, 6); spring(a, 'ez', a.lean * -1.2 * long, dt, 85, 6);
     this.ears.forEach((e, i) => { const tw = Math.max(0, Math.sin(t * 1.3 + i * 2.2) - .94) * 6 * Math.sin(t * 40); e.rotation.set(clamp(a.ex * hang, -1.2, 1.2) + (win ? Math.sin(t * 14) * .1 : 0), 0, e.rest + a.ez * .6 + e.s * ((c.ears === 'flop' || c.ears === 'pig' ? .5 + .2 * Math.sin(t * 19) : .1) * wind * 1.8 + tw * .1)); });
     spring(a, 'tz', a.lean * -1.5 + Math.sin(t * (win ? 13 : 3.4)) * (win ? .5 : .16), dt, 45, 5); const nT = this.tail.length; this.tail.forEach((g, i) => { if (c.tail === 'hair') { g.rotation.set((i ? .02 - wind * .16 : .34 + wind * 1.25 + clamp(a.acc * .01, -.2, .3) + (air ? k.vy * -.03 : 0)) + Math.sin(t * 8 - i * 1.1) * .06 * (.3 + v01), 0, a.tz * (i ? .22 : .3)); return; } const u = c.tail === 'big' ? .1 : c.tail === 'curl' ? -.62 : c.tail === 'thick' ? .16 : -.12; g.rotation.set(i ? u + Math.sin(t * 7 - i) * .07 * (1 + v01) - wind * .16 : (c.tail === 'big' ? -.35 : c.tail === 'curl' ? -.5 : c.tail === 'thick' ? -1.05 : -.75) - wind * .5, 0, a.tz * (i ? .55 : .5) / Math.max(1, nT / 3)); });
-    const s = this.scarf.geometry.attributes.position, L = this.cape ? 1.4 : 1.25; for (let j = 0; j <= 8; j++) { const u = j / 8, w = Math.sin(t * 15 - u * 6) * .15 * u * (.35 + v01), dr = 1 - clamp(v01 * 1.2 + (boosting ? .3 : 0), 0, 1); for (const e of [0, 1]) s.setXYZ(j * 2 + e, (e - .5) * (this.cape ? .62 + u * .75 : .24) + w * (this.cape ? .3 : .7) + a.lean * -1.2 * u * u, -u * L * dr * .75 + w + (this.cape ? Math.sin(t * 11 - u * 4 + e * 1.6) * .09 * u : 0), -u * L * (1 - dr * .72) - (this.cape ? .1 : 0)); } s.needsUpdate = true; this.scarf.geometry.computeVertexNormals();
+    if (this.scarf.visible) {
+      const s = this.scarf.geometry.attributes.position, L = this.cape ? 1.15 : 1.25;
+      const dr = 1 - clamp(v01 * 1.2 + (boosting ? .3 : 0), 0, 1);
+      for (let j = 0; j <= 8; j++) {
+        const u = j / 8, wave = Math.sin(t * 15 - u * 6) * .15 * u * (.35 + v01);
+        const y = -u * L * dr * (this.cape ? .5 : .75) + wave;
+        const z = -u * L * (1 - dr * .72) - (this.cape ? .34 * (1 - (1 - u) ** 6) : 0);
+        for (let e = 0; e < 2; e++) {
+          const x = (e - .5) * (this.cape ? .46 + u * .91 : .24) + wave * (this.cape ? .3 : .7) - a.lean * 1.2 * u * u;
+          s.setXYZ(j * 2 + e, x, y + (this.cape ? Math.sin(t * 11 - u * 4 + e * 1.6) * .09 * u : 0), z);
+        }
+      }
+      s.needsUpdate = true;
+      this.scarf.geometry.computeVertexNormals();
+    }
     const W = this.wear.back; if (W?.flap) { const f = W.id === 'fairy' ? 1 : .8, sp = air || boosting ? 22 : 5 + v01 * 5; a.fl = (a.fl || 0) + dt * sp; W.flap.forEach((g, i) => { g.rotation.set(-.12 - v01 * .1, (i ? 1 : -1) * (.32 + v01 * .25 + Math.sin(a.fl) * .42 * f), 0); }); }
-    if (W?.turn) W.turn.rotation.z += dt * (1.2 + k.v * .16); if (W?.ball) { spring(a, 'bx', a.lean * -1.6, dt, 26, 3); spring(a, 'bz', -.12 - v01 * .55 + a.acc * -.006, dt, 26, 3); const L = 2.15, x = clamp(a.bx, -.9, .9) * L * .6, z = clamp(a.bz, -1, .4) * L, y = Math.sqrt(Math.max(.6, L * L - x * x - z * z)) + Math.sin(t * 2) * .05; W.ball.position.set(x, y, z); W.ball.rotation.set(z * .3, 0, -x * .3); const D = Math.hypot(x, y - .55, z); W.string.scale.y = D; W.string.quaternion.setFromUnitVectors(UP, V3.set(x, y - .55, z).normalize()); }
+    if (W?.turn) W.turn.rotation.z += dt * (1.2 + k.v * .16); if (W?.ball) { spring(a, 'bx', a.lean * -1.6, dt, 26, 3); spring(a, 'bz', -.12 - v01 * .55 + a.acc * -.006, dt, 26, 3); const L = 2.15, x = clamp(a.bx, -.9, .9) * L * .6, z = clamp(a.bz, -1, .4) * L, y = Math.sqrt(Math.max(.6, L * L - x * x - z * z)) + Math.sin(t * 2) * .05; W.ball.position.set(x, y, z); W.ball.rotation.set(z * .3, 0, -x * .3); V3.set(0, -.55, 0).applyQuaternion(W.ball.quaternion).add(W.ball.position); W.string.scale.y = V3.length(); W.string.quaternion.setFromUnitVectors(UP, V3.normalize()); }
     if (this.wear.hat) { spring(a, 'ht', a.lean * -.35 + a.sqV * .004, dt, 120, 8); this.wear.hat.g.rotation.set(clamp(a.ex * -.12, -.12, .16), 0, clamp(a.ht, -.2, .2)); }
     this.blink -= dt; if (this.blink < 0) this.blink = 1.8 + Math.random() * 3; const sh = this.blink < .12 || hit || doze; this.eyes.scale.y += ((sh ? .1 : boosting || k.drift ? .8 : air ? 1.14 : 1) - this.eyes.scale.y) * Math.min(1, dt * 30);
     this.stars.visible = (hit && ow !== 'soap') || (!hit && k.inv > 1.4 && k.hits > 0 && !(k.shield > 0)); this.stars.rotation.y = t * 6;
